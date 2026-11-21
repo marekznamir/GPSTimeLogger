@@ -1,11 +1,14 @@
 #include "FreeRTOSWrapper.hpp"
 #include "NEO_M9N/NEO_M9N.hpp"
+
 #include "main.h"
 #include "FreeRTOS.h"
 #include "task.h"
 #include "cmsis_os2.h"
 #include "usart.h"
 #include "stream_buffer.h"
+#include "sdmmc.h"
+
 #include <cstring>
 #include <cstdio>
 
@@ -30,9 +33,22 @@ bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
 cmd::Terminal terminal0;
 static DisplayController displayController;
 
+void initialize()
+{
+    MX_SDMMC1_SD_Init();
+    displayController.init();
+}
+
+bool IS_INITIALIZED = false;
+
 void App_MainTask(void *arg)
 {
-    displayController.init();
+    if(!IS_INITIALIZED)
+    {
+        initialize();
+
+        IS_INITIALIZED = true;
+    }
 
     if(IS_IN_CFG_MODE)
     {

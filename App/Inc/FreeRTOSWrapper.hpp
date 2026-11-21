@@ -1,5 +1,3 @@
-#pragma once
-
 #include "FreeRTOS.h"
 #include <cmsis_os2.h>
 #include "stream_buffer.h"
