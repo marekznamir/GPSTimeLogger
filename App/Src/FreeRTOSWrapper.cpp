@@ -1,5 +1,6 @@
 #include "FreeRTOSWrapper.hpp"
 #include "NEO_M9N/NEO_M9N.hpp"
+#include "SD_CARD/SD_CARD.h"
 
 #include "main.h"
 #include "FreeRTOS.h"
@@ -37,6 +38,7 @@ void initialise()
 {
     MX_SDMMC1_SD_Init();
     displayController.init();
+    SD_INIT();
 }
 
 bool IS_INITIALISED = false;
