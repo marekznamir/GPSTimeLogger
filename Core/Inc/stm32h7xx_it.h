@@ -61,6 +61,7 @@ void DMA1_Stream3_IRQHandler(void);
 void SPI1_IRQHandler(void);
 void USART1_IRQHandler(void);
 void USART2_IRQHandler(void);
+void SDMMC1_IRQHandler(void);
 void TIM7_IRQHandler(void);
 void OTG_HS_IRQHandler(void);
 /* USER CODE BEGIN EFP */
