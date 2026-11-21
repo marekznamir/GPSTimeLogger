@@ -33,19 +33,19 @@ bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
 cmd::Terminal terminal0;
 static DisplayController displayController;
 
-void initialize()
+void initialise()
 {
     MX_SDMMC1_SD_Init();
     displayController.init();
 }
 
-bool IS_INITIALIZED = false;
+bool IS_INITIALISED = false;
 
 void App_MainTask(void *arg)
 {
-    if(!IS_INITIALIZED)
+    if(!IS_INITIALISED)
     {
-        initialize();
+        initialise();
 
         IS_INITIALIZED = true;
     }
