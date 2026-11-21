@@ -47,7 +47,7 @@ void App_MainTask(void *arg)
     {
         initialise();
 
-        IS_INITIALIZED = true;
+        IS_INITIALISED = true;
     }
 
     if(IS_IN_CFG_MODE)
