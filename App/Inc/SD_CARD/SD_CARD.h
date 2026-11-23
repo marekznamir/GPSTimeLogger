@@ -8,22 +8,9 @@
 extern "C" {
 #endif
 
-typedef enum {
-    SD_MOUNT_SUCCESS,
-    SD_MOUNT_NO_CARD_FAIL,
-    SD_MOUNT_MOUNT_FAIL
-} SD_MOUNT_RES;
+FRESULT SD_MOUNT();
 
-typedef enum {
-    FR_SUCCESS,
-    FR_FILE_MISSING,
-    FR_PATH_MISSING,
-    FR_ERROR
-} FR_SEARCH_RES;
-
-SD_MOUNT_RES SD_MOUNT();
-
-FR_SEARCH_RES fr_search(char* fname);
+FRESULT fr_search(char* fname);
 
 void SD_INIT();
 
