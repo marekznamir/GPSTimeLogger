@@ -71,7 +71,7 @@ void App_GpsTask(void *arg)
     HAL_UARTEx_ReceiveToIdle_DMA(&huart1, dmaBufferGpsRx, DMA_BUFFER_SIZE);
     __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
 
-    uint8_t gpsData[128];
+    uint8_t gpsData[256];
 
     TrackSession track_session;
     track_session.start();
@@ -97,8 +97,9 @@ void App_GpsTask(void *arg)
             );
             terminal0.printf("Delta [ms]: %d\n", track_session.getDelta());
             terminal0.printf("Velocity [mm^2/s^2]: %d\n", (payload.pvt.velN * payload.pvt.velE));
-            terminal0.printf("Lat [deg]: %d Lon [deg]: %d\n", payload.pvt.lat, payload.pvt.lon);
-            terminal0.printf("Fix:  %d %d\n", payload.pvt.fixType, payload.pvt.fixType);
+            terminal0.printf("Lat [deg * 10^7]: %d\n", payload.pvt.lat);
+            terminal0.printf("Lon [deg * 10^7]: %d\n", payload.pvt.lon);
+            terminal0.printf("Fix:  %d %d\n", payload.pvt.fixType, payload.pvt.numSV);
             HAL_UART_Transmit_DMA(&huart2, gpsData, messageSize);
         }
         osDelay(1);
