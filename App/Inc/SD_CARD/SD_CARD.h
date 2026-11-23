@@ -8,9 +8,15 @@
 extern "C" {
 #endif
 
+// static struct {
+//     DIR config_dir;
+//     DIR tracks_dir;
+//     DIR sessions_dir;
+// } FS_CONTEXT;
+
 FRESULT SD_MOUNT();
 
-FRESULT fr_search(char* fname);
+FRESULT fr_search_file(char* fname);
 
 void SD_INIT();
 
