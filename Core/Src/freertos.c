@@ -31,6 +31,7 @@
 
 /* Private typedef -----------------------------------------------------------*/
 typedef StaticTask_t osStaticThreadDef_t;
+typedef StaticQueue_t osStaticMessageQDef_t;
 typedef StaticSemaphore_t osStaticSemaphoreDef_t;
 /* USER CODE BEGIN PTD */
 
@@ -86,6 +87,29 @@ const osThreadAttr_t Cfg_attributes = {
   .stack_size = sizeof(ConfigureBuffer),
   .priority = (osPriority_t) osPriorityLow,
 };
+/* Definitions for KeybNLeds */
+osThreadId_t KeybNLedsHandle;
+uint32_t KeybNLedsBuffer[ 1024 ];
+osStaticThreadDef_t KeybNLedsControlBlock;
+const osThreadAttr_t KeybNLeds_attributes = {
+  .name = "KeybNLeds",
+  .cb_mem = &KeybNLedsControlBlock,
+  .cb_size = sizeof(KeybNLedsControlBlock),
+  .stack_mem = &KeybNLedsBuffer[0],
+  .stack_size = sizeof(KeybNLedsBuffer),
+  .priority = (osPriority_t) osPriorityAboveNormal,
+};
+/* Definitions for buttonQueue */
+osMessageQueueId_t buttonQueueHandle;
+uint8_t buttonQueueBuffer[ 16 * sizeof( uint8_t ) ];
+osStaticMessageQDef_t buttonQueueControlBlock;
+const osMessageQueueAttr_t buttonQueue_attributes = {
+  .name = "buttonQueue",
+  .cb_mem = &buttonQueueControlBlock,
+  .cb_size = sizeof(buttonQueueControlBlock),
+  .mq_mem = &buttonQueueBuffer,
+  .mq_size = sizeof(buttonQueueBuffer)
+};
 /* Definitions for spiSem */
 osSemaphoreId_t spiSemHandle;
 osStaticSemaphoreDef_t spiSemControlBlock;
@@ -103,6 +127,7 @@ const osSemaphoreAttr_t spiSem_attributes = {
 void StartMainTask(void *argument);
 void StartGpsTask(void *argument);
 void StartCfgTask(void *argument);
+void StartKeybNLeds(void *argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -162,6 +187,10 @@ void MX_FREERTOS_Init(void) {
   /* start timers, add new ones, ... */
   /* USER CODE END RTOS_TIMERS */
 
+  /* Create the queue(s) */
+  /* creation of buttonQueue */
+  buttonQueueHandle = osMessageQueueNew (16, sizeof(uint8_t), &buttonQueue_attributes);
+
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
   /* USER CODE END RTOS_QUEUES */
@@ -175,6 +204,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of Cfg */
   CfgHandle = osThreadNew(StartCfgTask, NULL, &Cfg_attributes);
+
+  /* creation of KeybNLeds */
+  KeybNLedsHandle = osThreadNew(StartKeybNLeds, NULL, &KeybNLeds_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -234,6 +266,21 @@ void StartCfgTask(void *argument)
   /* Infinite loop */
   App_CfgTask(NULL);
   /* USER CODE END StartCfgTask */
+}
+
+/* USER CODE BEGIN Header_StartKeybNLeds */
+/**
+* @brief Function implementing the KeybNLeds thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartKeybNLeds */
+void StartKeybNLeds(void *argument)
+{
+  /* USER CODE BEGIN StartKeybNLeds */
+  /* Infinite loop */
+  App_KeybNLeds(NULL);
+  /* USER CODE END StartKeybNLeds */
 }
 
 /* Private application code --------------------------------------------------*/
