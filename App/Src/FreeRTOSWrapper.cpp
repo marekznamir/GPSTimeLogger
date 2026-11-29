@@ -64,7 +64,7 @@ void App_MainTask(void *arg)
 
     for(;;)
     {
-        uint16_t btn;
+        uint8_t btn;
 
         while (osMessageQueueGet(buttonQueueHandle, &btn, nullptr, 0) == osOK)
         {
