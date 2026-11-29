@@ -1,3 +1,6 @@
+#ifndef _SD_CARD_H_
+#define SD_CARD_H
+
 #include "fatfs.h"
 #include "bsp_driver_sd.h"
 #include "ff.h"
@@ -22,4 +25,7 @@ void SD_INIT();
 
 #ifdef __cplusplus
 }
+#endif
+
+
 #endif

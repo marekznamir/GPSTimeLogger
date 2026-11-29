@@ -1,8 +1,8 @@
 #include "SD_CARD/SD_CARD.h"
+#include "SD_CARD/json_utility.h"
+
 #include "bsp_driver_sd.h"
 #include "ff.h"
-
-#include "SD_CARD/Extern/jsmn/jsmn.h"
 
 FRESULT SD_MOUNT()
 {
@@ -51,7 +51,7 @@ void SD_INIT()
     -.config/
     -sessions/
     -tracks/O
-    -.config/default.cfg
+    -.config/settings.cfg
     -tracks/example.trck
     -session/{track_id}_{date}.sesh
     */
@@ -66,19 +66,42 @@ void SD_INIT()
     f_mkdir(SESSIONS_DIR_PATH);
     f_mkdir(TRACKS_DIR_PATH);
 
-    FIL default_cfg;
+    FIL settings_cfg;
+    SettingsParam settings_param;
 
-    if(f_open(&default_cfg, (const TCHAR*)".config/default.cfg", FA_CREATE_NEW) == FR_OK)
+    FRESULT settings_cfg_fr = f_open(&settings_cfg, (const TCHAR*)".config/settings.cfg", FA_READ);
+    if(settings_cfg_fr == FR_OK)
     {
-        
-    }   
+        // created settings.cfg
+
+        char json_buf[128];
+        UINT br = 0;
+
+        if (f_read(&settings_cfg, json_buf, sizeof(json_buf) - 1, &br) == FR_OK && br > 0)
+        {
+            json_buf[br] = '\0';
+            settings_param = parse_settings(json_buf, br);
+        }
+    }
+    else if(settings_cfg_fr == FR_NO_FILE)
+    {
+        if (f_open(&settings_cfg, ".config/settings.cfg", FA_CREATE_NEW | FA_WRITE) == FR_OK)
+        {
+            const char* JSON_STRING = 
+            "{ \"Brightness\": 0 }";
+
+            UINT btw = strlen(JSON_STRING), bw;         /* File read/write count */
+            FRESULT fr = f_write(&settings_cfg, JSON_STRING, btw, &bw);
+        }
+    }
+    f_close(&settings_cfg);
 
     /* Find out how many tracks are there and collect their location */
 
+    DIR tracks_dir; /* Directory object */
     if(f_opendir(&tracks_dir, "/tracks") == FR_OK)
     {
-        FRESULT fr;     /* Return value */
-        DIR tracks_dir;         /* Directory object */
+        FRESULT fr;     /* Return value */    
         FILINFO fno;    /* File information */
 
         fr = f_findfirst(&tracks_dir, &fno, "", "*.trck");
@@ -94,3 +117,6 @@ void SD_INIT()
 
 
 void create_track_file()
+{
+    
+}
