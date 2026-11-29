@@ -27,6 +27,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "FreeRTOSWrapper.hpp"
+#include <sys/_types.h>
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -249,7 +250,7 @@ void StartGpsTask(void *argument)
 {
   /* USER CODE BEGIN StartGpsTask */
   /* Infinite loop */
-  App_GpsTask(GpsHandle);
+  App_GpsTask(NULL);
   /* USER CODE END StartGpsTask */
 }
 
