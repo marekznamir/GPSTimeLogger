@@ -1,6 +1,7 @@
 #include "FreeRTOSWrapper.hpp"
 #include "NEO_M9N/NEO_M9N.hpp"
 #include "SD_CARD/SD_CARD.h"
+#include "KEYB_N_LEDS/keyb_n_leds.hpp"
 
 #include "main.h"
 #include "FreeRTOS.h"
@@ -25,6 +26,8 @@ uint8_t dmaBufferClientRx[DMA_BUFFER_SIZE];
 StreamBufferHandle_t xStreamBufferGps = nullptr;
 StreamBufferHandle_t xStreamBufferClient = nullptr;
 
+extern osMessageQueueId_t buttonQueueHandle;
+
 // importante
 
 bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
@@ -32,22 +35,24 @@ bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
 // comprende?
 
 cmd::Terminal terminal0;
-static DisplayController displayController;
 
 void initialise()
 {
     MX_SDMMC1_SD_Init();
-    displayController.init();
     SD_INIT();
+    keyb_n_leds_init();
 }
 
 bool IS_INITIALISED = false;
 
 void App_MainTask(void *arg)
 {
+    DisplayController displayController;
+
     if(!IS_INITIALISED)
     {
         initialise();
+        displayController.init();
 
         IS_INITIALISED = true;
     }
@@ -59,6 +64,13 @@ void App_MainTask(void *arg)
 
     for(;;)
     {
+        uint16_t btn;
+
+        while (osMessageQueueGet(buttonQueueHandle, &btn, nullptr, 0) == osOK)
+        {
+            displayController.phy_button_pressed(btn);
+        }
+
         displayController.draw();
         osDelay(50);
     }
@@ -127,4 +139,12 @@ void App_CfgTask(void *arg)
         osDelay(1);
     }
     
+}
+
+void App_KeybNLeds(void *arg)
+{
+    for(;;)
+    {
+        keyb_n_leds();
+    }
 }

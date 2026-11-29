@@ -32,6 +32,8 @@ void App_GpsTask(void *arg);
 
 void App_CfgTask(void *arg);
 
+void App_KeybNLeds(void *arg);
+
 #ifdef __cplusplus
 }
 #endif
