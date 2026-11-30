@@ -41,6 +41,7 @@ DeviceCfg_t DeviceCfg;
 
 void initialise()
 {
+    osDelay(200);
     device_cfg_init();
     pwm_dimming_init();
     MX_SDMMC1_SD_Init();
