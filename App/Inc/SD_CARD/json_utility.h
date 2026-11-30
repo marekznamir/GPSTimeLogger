@@ -8,12 +8,10 @@
 #include <string.h>
 #include <stdlib.h>
 
-typedef struct {
-    uint16_t brightness;
-} SettingsParam;
-
 int jsoneq(const char *json, jsmntok_t *tok, const char *s);
 
-SettingsParam parse_settings(const char *json_buf, size_t len);
+void parse_settings(const char *json_buf, size_t len);
+
+int json_update_uint(char *json_buf, size_t buf_size, const char *key, uint16_t new_val);
 
 #endif

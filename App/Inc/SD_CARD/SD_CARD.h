@@ -1,5 +1,5 @@
 #ifndef _SD_CARD_H_
-#define SD_CARD_H
+#define _SD_CARD_H_
 
 #include "fatfs.h"
 #include "bsp_driver_sd.h"
@@ -22,6 +22,8 @@ FRESULT SD_MOUNT();
 FRESULT fr_search_file(char* fname);
 
 void SD_INIT();
+
+void save_settings();
 
 #ifdef __cplusplus
 }

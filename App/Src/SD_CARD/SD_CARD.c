@@ -1,5 +1,6 @@
 #include "SD_CARD/SD_CARD.h"
 #include "SD_CARD/json_utility.h"
+#include "AppContext.hpp"
 
 #include "bsp_driver_sd.h"
 #include "ff.h"
@@ -67,7 +68,6 @@ void SD_INIT()
     f_mkdir(TRACKS_DIR_PATH);
 
     FIL settings_cfg;
-    SettingsParam settings_param;
 
     FRESULT settings_cfg_fr = f_open(&settings_cfg, (const TCHAR*)".config/settings.cfg", FA_READ);
     if(settings_cfg_fr == FR_OK)
@@ -80,7 +80,7 @@ void SD_INIT()
         if (f_read(&settings_cfg, json_buf, sizeof(json_buf) - 1, &br) == FR_OK && br > 0)
         {
             json_buf[br] = '\0';
-            settings_param = parse_settings(json_buf, br);
+            parse_settings(json_buf, br);
         }
     }
     else if(settings_cfg_fr == FR_NO_FILE)
@@ -114,6 +114,34 @@ void SD_INIT()
     }
 }
 
+void save_settings()
+{
+    FIL settings_cfg;
+    char json_buf[128];
+    UINT br = 0;
+
+    if (f_open(&settings_cfg, ".config/settings.cfg", FA_READ | FA_WRITE) != FR_OK)
+    {
+        return;
+    }
+
+    if (f_read(&settings_cfg, json_buf, sizeof(json_buf) - 1, &br) == FR_OK && br > 0)
+    {
+        json_buf[br] = '\0';
+
+        int new_len = json_update_uint(json_buf, sizeof(json_buf), "Brightness", DeviceCfg.brightness_level);
+
+        if (new_len > 0)
+        {
+            UINT bw = 0;
+            f_lseek(&settings_cfg, 0);                             
+            f_write(&settings_cfg, json_buf, (UINT)new_len, &bw);  
+            f_truncate(&settings_cfg);                              
+        }
+    }
+
+    f_close(&settings_cfg);
+}
 
 
 void create_track_file()

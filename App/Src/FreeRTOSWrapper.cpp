@@ -17,6 +17,7 @@
 #include "Display/Inc/DisplayController.hpp"
 #include "Display/Inc/Terminal/Terminal.hpp"
 #include "Delta/Inc/TrackSession.hpp"
+#include "AppContext.hpp"
 
 namespace cmd = Command;
 
@@ -35,9 +36,11 @@ bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
 // comprende?
 
 cmd::Terminal terminal0;
+DeviceCfg_t DeviceCfg;
 
 void initialise()
 {
+    device_cfg_init();
     MX_SDMMC1_SD_Init();
     SD_INIT();
     keyb_n_leds_init();

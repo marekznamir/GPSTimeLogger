@@ -1,4 +1,6 @@
 #include "SD_CARD/json_utility.h"
+#include "AppContext.hpp"
+#include <stdio.h>
 
 int jsoneq(const char *json, jsmntok_t *tok, const char *s) 
 {
@@ -10,7 +12,7 @@ int jsoneq(const char *json, jsmntok_t *tok, const char *s)
     return -1;
 }
 
-SettingsParam parse_settings(const char *json_buf, size_t len)
+void parse_settings(const char *json_buf, size_t len)
 {
     jsmn_parser p;
     jsmntok_t t[32];
@@ -23,14 +25,61 @@ SettingsParam parse_settings(const char *json_buf, size_t len)
 
     }
 
-    SettingsParam settings_param;
-
     for (int i = 1; i < r; i++)
     {
         if (jsoneq(json_buf, &t[i], "Brightness") == 0 && (i + 1) < r)
         {
-            settings_param.brightness = (uint8_t)strtol(json_buf + t[i + 1].start, NULL, 10);
+            DeviceCfg.brightness_level = (uint8_t)strtol(json_buf + t[i + 1].start, NULL, 10);
             i++;
         }
     }
+}
+
+int json_update_uint(char *json_buf, size_t buf_size, const char *key, uint16_t new_val)
+{
+    jsmn_parser p;
+    jsmntok_t t[32];
+    size_t cur_len = strlen(json_buf);
+
+    jsmn_init(&p);
+    int r = jsmn_parse(&p, json_buf, cur_len, t, sizeof(t) / sizeof(t[0]));
+    if (r < 1 || t[0].type != JSMN_OBJECT)
+    {
+        return -1;
+    }
+
+    for (int i = 1; i < r; i++)
+    {
+        if (jsoneq(json_buf, &t[i], key) == 0 && (i + 1) < r)
+        {
+            jsmntok_t *val_tok = &t[i + 1];
+
+            char val_str[16];
+            int val_len = snprintf(val_str, sizeof(val_str), "%u", new_val);
+            if (val_len < 0)
+            {
+                return -1;
+            }
+
+            int old_val_len = val_tok->end - val_tok->start;
+            size_t new_total_len = cur_len - old_val_len + (size_t)val_len;
+
+            if (new_total_len >= buf_size)
+            {
+                return -1; 
+            }
+
+            memmove(
+                json_buf + val_tok->start + val_len,
+                json_buf + val_tok->end,
+                cur_len - val_tok->end + 1
+            );
+
+            memcpy(json_buf + val_tok->start, val_str, (size_t)val_len);
+
+            return (int)new_total_len;
+        }
+    }
+
+    return -1;
 }
