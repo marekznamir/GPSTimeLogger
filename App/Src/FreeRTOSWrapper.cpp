@@ -18,6 +18,7 @@
 #include "Display/Inc/Terminal/Terminal.hpp"
 #include "Delta/Inc/TrackSession.hpp"
 #include "AppContext.hpp"
+#include "PWM_Dimming.h"
 
 namespace cmd = Command;
 
@@ -41,6 +42,7 @@ DeviceCfg_t DeviceCfg;
 void initialise()
 {
     device_cfg_init();
+    pwm_dimming_init();
     MX_SDMMC1_SD_Init();
     SD_INIT();
     keyb_n_leds_init();
@@ -74,6 +76,7 @@ void App_MainTask(void *arg)
             displayController.phy_button_pressed(btn);
         }
 
+        pwm_dimming_set_comp();
         displayController.draw();
         osDelay(50);
     }
