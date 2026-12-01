@@ -26,7 +26,35 @@ void keyb_n_leds_init()
     HAL_GPIO_WritePin(COM2_GPIO_Port, COM2_Pin, GPIO_PIN_RESET);
 }
 
+constexpr uint8_t NUM_BUTTONS = 6;
+constexpr uint8_t DEBOUNCE_SAMPLES = 3; // 3 * (3 COM * 3 ms) = 27 ms
+
 uint16_t CURR_COM_PIN = COM0_Pin;
+bool btn_stable_state[NUM_BUTTONS] = {false};
+uint8_t btn_cnt[NUM_BUTTONS] = {0};
+
+void process_button(uint8_t btn_id, GPIO_PinState pin_state)
+{
+    bool raw_pressed = (pin_state == GPIO_PIN_RESET);
+
+    if(raw_pressed != btn_stable_state[btn_id])
+    {
+        if(++btn_cnt[btn_id] >= DEBOUNCE_SAMPLES)
+        {
+            btn_stable_state[btn_id] = raw_pressed;
+            btn_cnt[btn_id] = 0;
+
+            if(raw_pressed)
+            {
+                osMessageQueuePut(buttonQueueHandle, &btn_id, 0, 0);
+            }
+        }
+    }
+    else
+    {
+        btn_cnt[btn_id] = 0;
+    }
+}
 
 void keyb_n_leds()
 {
@@ -44,48 +72,24 @@ void keyb_n_leds()
     // GPIO_PIN_3 == SW0_Pin == 0x0008
     // GPIO_PIN_4 == SW1_Pin == 0x0010
 
-    osDelay(10);
+    osDelay(3);
 
-    if(HAL_GPIO_ReadPin(SW0_GPIO_Port, SW0_Pin) != GPIO_PIN_SET)
+    GPIO_PinState sw0 = HAL_GPIO_ReadPin(SW0_GPIO_Port, SW0_Pin);
+    GPIO_PinState sw1 = HAL_GPIO_ReadPin(SW1_GPIO_Port, SW1_Pin);
+
+    switch(CURR_COM_PIN)
     {
-        switch(CURR_COM_PIN)
-        {
-            case(COM0_Pin):
-            {
-                osMessageQueuePut(buttonQueueHandle, &PHY_BTN_DOWN, 0, 0);
-                break;
-            }
-            case(COM1_Pin):
-            {
-                osMessageQueuePut(buttonQueueHandle, &PHY_BTN_BACK, 0, 0);
-                break;
-            }
-            case(COM2_Pin):
-            {
-                osMessageQueuePut(buttonQueueHandle, &PHY_BTN_FN, 0, 0);
-                break;
-            }
-        }
-    }
-    else if(HAL_GPIO_ReadPin(SW1_GPIO_Port, SW1_Pin) != GPIO_PIN_SET)
-    {
-        switch(CURR_COM_PIN)
-        {
-            case(COM0_Pin):
-            {
-                osMessageQueuePut(buttonQueueHandle, &PHY_BTN_UP, 0, 0);
-                break;
-            }
-            case(COM1_Pin):
-            {
-                osMessageQueuePut(buttonQueueHandle, &PHY_BTN_OK, 0, 0);
-                break;
-            }
-            case(COM2_Pin):
-            {
-                osMessageQueuePut(buttonQueueHandle, &PHY_BTN_VIEW, 0, 0);
-                break;
-            }
-        }
+        case COM0_Pin:
+            process_button(PHY_BTN_DOWN, sw0);
+            process_button(PHY_BTN_UP,   sw1);
+            break;
+        case COM1_Pin:
+            process_button(PHY_BTN_BACK, sw0);
+            process_button(PHY_BTN_OK,   sw1);
+            break;
+        case COM2_Pin:
+            process_button(PHY_BTN_FN,   sw0);
+            process_button(PHY_BTN_VIEW, sw1);
+            break;
     }
 }
