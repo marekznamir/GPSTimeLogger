@@ -54,7 +54,7 @@ typedef StaticSemaphore_t osStaticSemaphoreDef_t;
 /* USER CODE END Variables */
 /* Definitions for Main */
 osThreadId_t MainHandle;
-uint32_t MainBuffer[ 1024 ];
+uint32_t MainBuffer[ 2048 ];
 osStaticThreadDef_t MainControlBlock;
 const osThreadAttr_t Main_attributes = {
   .name = "Main",
@@ -78,7 +78,7 @@ const osThreadAttr_t Gps_attributes = {
 };
 /* Definitions for Cfg */
 osThreadId_t CfgHandle;
-uint32_t ConfigureBuffer[ 1024 ];
+uint32_t ConfigureBuffer[ 512 ];
 osStaticThreadDef_t ConfigureControlBlock;
 const osThreadAttr_t Cfg_attributes = {
   .name = "Cfg",
@@ -90,7 +90,7 @@ const osThreadAttr_t Cfg_attributes = {
 };
 /* Definitions for KeybNLeds */
 osThreadId_t KeybNLedsHandle;
-uint32_t KeybNLedsBuffer[ 1024 ];
+uint32_t KeybNLedsBuffer[ 256 ];
 osStaticThreadDef_t KeybNLedsControlBlock;
 const osThreadAttr_t KeybNLeds_attributes = {
   .name = "KeybNLeds",
