@@ -38,7 +38,6 @@ bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
 // comprende?
 
 cmd::Terminal terminal0;
-DeviceCfg_t DeviceCfg;
 
 void initialise()
 {
