@@ -19,6 +19,7 @@
 #include "Delta/Inc/TrackSession.hpp"
 #include "AppContext.hpp"
 #include "PWM_Dimming.h"
+#include "Display/Inc/DisplayContext.hpp"
 
 namespace cmd = Command;
 
@@ -47,6 +48,10 @@ void initialise()
     MX_SDMMC1_SD_Init();
     SD_INIT();
     keyb_n_leds_init();
+
+    /* DisplayContext setup: */
+    set_brightness_level(&DeviceCfg.brightness_level);
+    set_save_settings_callback(save_settings);
 }
 
 bool IS_INITIALISED = false;

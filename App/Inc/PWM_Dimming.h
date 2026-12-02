@@ -19,7 +19,7 @@ void pwm_dimming_set_comp()
 {
     extern TIM_HandleTypeDef htim2;
 
-    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, DeviceCfg.brightness_level);
+    __HAL_TIM_SET_COMPARE(&htim2, TIM_CHANNEL_2, (DeviceCfg.brightness_level * 4));
 }
 
 #ifdef __cplusplus
