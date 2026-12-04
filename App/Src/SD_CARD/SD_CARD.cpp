@@ -1,11 +1,11 @@
-#include "SD_CARD/SD_CARD.h"
-#include "SD_CARD/json_utility.h"
+#include "SD_CARD/SD_CARD.hpp"
+#include "SD_CARD/json_utility.hpp"
 #include "AppContext.hpp"
 
 #include "bsp_driver_sd.h"
 #include "ff.h"
 
-FRESULT SD_MOUNT()
+uint8_t SD_MOUNT()
 {
     if(BSP_SD_IsDetected() != SD_PRESENT)
     {
@@ -57,9 +57,9 @@ void SD_INIT()
     -session/{track_id}_{date}.sesh
     */
 
-    char* CONFIG_DIR_PATH = ".config";
-    char* SESSIONS_DIR_PATH = "sessions";
-    char* TRACKS_DIR_PATH = "tracks";
+    const char* CONFIG_DIR_PATH = ".config";
+    const char* SESSIONS_DIR_PATH = "sessions";
+    const char* TRACKS_DIR_PATH = "tracks";
 
     // check for config dir if exists
 

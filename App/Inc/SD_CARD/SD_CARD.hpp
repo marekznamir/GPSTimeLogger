@@ -7,9 +7,6 @@
 
 #include <stdint.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
 
 // static struct {
 //     DIR config_dir;
@@ -17,17 +14,13 @@ extern "C" {
 //     DIR sessions_dir;
 // } FS_CONTEXT;
 
-FRESULT SD_MOUNT();
+uint8_t SD_MOUNT();
 
 FRESULT fr_search_file(char* fname);
 
 void SD_INIT();
 
 void save_settings();
-
-#ifdef __cplusplus
-}
-#endif
 
 
 #endif

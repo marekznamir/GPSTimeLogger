@@ -1,6 +1,6 @@
 #include "FreeRTOSWrapper.hpp"
 #include "NEO_M9N/NEO_M9N.hpp"
-#include "SD_CARD/SD_CARD.h"
+#include "SD_CARD/SD_CARD.hpp"
 #include "KEYB_N_LEDS/keyb_n_leds.hpp"
 
 #include "main.h"
