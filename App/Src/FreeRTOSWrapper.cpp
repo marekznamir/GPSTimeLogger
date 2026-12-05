@@ -35,8 +35,10 @@ bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
 
 // comprende?
 
+Display::DisplayController displayController;
 Display::Command::Terminal Display::terminal0;
 Delta::TrackSession track_session;
+
 
 void initialise()
 {
@@ -64,14 +66,20 @@ void initialise()
             return Display::DisplayPoint{ p.x, p.y, p.t, p.headMot };
         }
     );
+    Display::set_track_session_start_callback([]() {
+        track_session.start();
+    });
+
+    /* Delta setup: */
+    track_session.set_request_screen_callback([](Delta::ScreenId screen_id) {
+            displayController.request_screen(screen_id);
+    });
 }
 
 bool IS_INITIALISED = false;
 
 void App_MainTask(void *arg)
 {
-    Display::DisplayController displayController;
-
     if(!IS_INITIALISED)
     {
         initialise();
@@ -108,8 +116,6 @@ void App_GpsTask(void *arg)
     __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
 
     uint8_t gpsData[256];
-
-    track_session.start();
 
     for(;;)
     {
