@@ -111,6 +111,17 @@ const osMessageQueueAttr_t buttonQueue_attributes = {
   .mq_mem = &buttonQueueBuffer,
   .mq_size = sizeof(buttonQueueBuffer)
 };
+/* Definitions for screenQueue */
+osMessageQueueId_t screenQueueHandle;
+uint8_t screenQueueBuffer[ 64 * sizeof( uint8_t ) ];
+osStaticMessageQDef_t screenQueueControlBlock;
+const osMessageQueueAttr_t screenQueue_attributes = {
+  .name = "screenQueue",
+  .cb_mem = &screenQueueControlBlock,
+  .cb_size = sizeof(screenQueueControlBlock),
+  .mq_mem = &screenQueueBuffer,
+  .mq_size = sizeof(screenQueueBuffer)
+};
 /* Definitions for spiSem */
 osSemaphoreId_t spiSemHandle;
 osStaticSemaphoreDef_t spiSemControlBlock;
@@ -191,6 +202,9 @@ void MX_FREERTOS_Init(void) {
   /* Create the queue(s) */
   /* creation of buttonQueue */
   buttonQueueHandle = osMessageQueueNew (16, sizeof(uint8_t), &buttonQueue_attributes);
+
+  /* creation of screenQueue */
+  screenQueueHandle = osMessageQueueNew (64, sizeof(uint8_t), &screenQueue_attributes);
 
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */

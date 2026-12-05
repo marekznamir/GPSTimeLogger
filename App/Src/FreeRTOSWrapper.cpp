@@ -13,6 +13,7 @@
 
 #include <cstring>
 #include <cstdio>
+#include <atomic>
 
 #include "Display/Inc/DisplayController.hpp"
 #include "Display/Inc/Terminal/Terminal.hpp"
@@ -28,6 +29,9 @@ StreamBufferHandle_t xStreamBufferGps = nullptr;
 StreamBufferHandle_t xStreamBufferClient = nullptr;
 
 extern osMessageQueueId_t buttonQueueHandle;
+extern osMessageQueueId_t screenQueueHandle;
+
+static std::atomic<bool> requestTrackSessionStart{false};
 
 // importante
 
@@ -67,12 +71,16 @@ void initialise()
         }
     );
     Display::set_track_session_start_callback([]() {
-        track_session.start();
+        requestTrackSessionStart.store(true);
     });
 
     /* Delta setup: */
     track_session.set_request_screen_callback([](Delta::ScreenId screen_id) {
-            displayController.request_screen(screen_id);
+        if (screenQueueHandle != nullptr)
+        {
+            uint8_t id = screen_id;
+            osMessageQueuePut(screenQueueHandle, &id, 0, 0);
+        }
     });
 }
 
@@ -86,6 +94,7 @@ void App_MainTask(void *arg)
         displayController.init();
 
         IS_INITIALISED = true;
+        osThreadFlagsSet(GpsHandle, FLAG_START_GPS);
     }
 
     if(IS_IN_CFG_MODE)
@@ -102,6 +111,12 @@ void App_MainTask(void *arg)
             displayController.phy_button_pressed(btn);
         }
 
+        uint8_t next_screen;
+        while (screenQueueHandle != nullptr && osMessageQueueGet(screenQueueHandle, &next_screen, nullptr, 0) == osOK)
+        {
+            displayController.request_screen(next_screen);
+        }
+
         pwm_dimming_set_comp();
         displayController.draw();
         osDelay(50);
@@ -110,37 +125,49 @@ void App_MainTask(void *arg)
 
 void App_GpsTask(void *arg)
 {
+    osThreadFlagsWait(FLAG_START_GPS, osFlagsWaitAny, osWaitForever);
+
     xStreamBufferGps = xStreamBufferCreate(X_BUFFER_SIZE, X_BUFFER_TRIGGER_SIZE);
 
     HAL_UARTEx_ReceiveToIdle_DMA(&huart1, dmaBufferGpsRx, DMA_BUFFER_SIZE);
     __HAL_DMA_DISABLE_IT(huart1.hdmarx, DMA_IT_HT);
 
     uint8_t gpsData[256];
+    bool sessionStarted = false;
 
     for(;;)
     {
-        auto messageSize = xStreamBufferReceive(xStreamBufferGps, gpsData, X_BUFFER_SIZE, portMAX_DELAY);
+        auto messageSize = xStreamBufferReceive(xStreamBufferGps, gpsData, X_BUFFER_SIZE, pdMS_TO_TICKS(100));
+
+        if (requestTrackSessionStart.exchange(false))
+        {
+            track_session.start();
+            sessionStarted = true;
+        }
 
         UBX_NAV_PVT payload;
-        if(UBXFrameDecode(gpsData, payload.data) == 0)
+        if(messageSize > 0 && UBXFrameDecode(gpsData, payload.data) == 0)
         {
-            Display::terminal0.clear();
-            track_session.processData(
-                payload.pvt.lat,
-                payload.pvt.lon,
-                payload.pvt.height,
-                payload.pvt.velN,
-                payload.pvt.velE,
-                payload.pvt.headMot,
-                payload.pvt.fixType,
-                payload.pvt.gnssFixOK && !payload.pvt.invalidLlh,
-                payload.pvt.sAcc
-            );
-            Display::terminal0.printf("Delta [ms]: %d\n", track_session.getDelta());
-            Display::terminal0.printf("Velocity [mm^2/s^2]: %d\n", (payload.pvt.velN * payload.pvt.velE));
-            Display::terminal0.printf("Lat [deg * 10^7]: %d\n", payload.pvt.lat);
-            Display::terminal0.printf("Lon [deg * 10^7]: %d\n", payload.pvt.lon);
-            Display::terminal0.printf("Fix:  %d %d\n", payload.pvt.fixType, payload.pvt.numSV);
+            if (sessionStarted)
+            {
+                Display::terminal0.clear();
+                track_session.processData(
+                    payload.pvt.lat,
+                    payload.pvt.lon,
+                    payload.pvt.height,
+                    payload.pvt.velN,
+                    payload.pvt.velE,
+                    payload.pvt.headMot,
+                    payload.pvt.fixType,
+                    payload.pvt.gnssFixOK && !payload.pvt.invalidLlh,
+                    payload.pvt.sAcc
+                );
+                Display::terminal0.printf("Delta [ms]: %d\n", track_session.getDelta());
+                Display::terminal0.printf("Velocity [mm^2/s^2]: %d\n", (payload.pvt.velN * payload.pvt.velE));
+                Display::terminal0.printf("Lat [deg * 10^7]: %d\n", payload.pvt.lat);
+                Display::terminal0.printf("Lon [deg * 10^7]: %d\n", payload.pvt.lon);
+                Display::terminal0.printf("Fix:  %d %d\n", payload.pvt.fixType, payload.pvt.numSV);
+            }
             HAL_UART_Transmit_DMA(&huart2, gpsData, messageSize);
         }
         osDelay(1);

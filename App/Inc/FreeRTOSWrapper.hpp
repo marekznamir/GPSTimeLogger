@@ -15,6 +15,7 @@ extern osThreadId_t CfgHandle;
 extern osSemaphoreId_t spiSemHandle;
 
 #define FLAG_START_CFG (1U << 0)
+#define FLAG_START_GPS (1U << 0)
 
 #define X_BUFFER_SIZE 128 // bytes
 #define X_BUFFER_TRIGGER_SIZE 1 // bytes
