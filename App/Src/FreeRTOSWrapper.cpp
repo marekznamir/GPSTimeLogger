@@ -38,6 +38,7 @@ bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
 // comprende?
 
 cmd::Terminal terminal0;
+TrackSession track_session;
 
 void initialise()
 {
@@ -51,6 +52,20 @@ void initialise()
     /* DisplayContext setup: */
     set_brightness_level(&DeviceCfg.brightness_level);
     set_save_settings_callback(save_settings);
+    set_display_cords(
+        []() -> std::size_t {
+            return track_session.getRefLap().size;
+        },
+        [](std::size_t idx) -> DisplayPoint {
+            const Cords& ref = track_session.getRefLap();
+            if (ref.data == nullptr || idx >= ref.size)
+            {
+                return DisplayPoint{};
+            }
+            const Point& p = ref.data[idx];
+            return DisplayPoint{ p.x, p.y, p.t, p.headMot };
+        }
+    );
 }
 
 bool IS_INITIALISED = false;
@@ -96,7 +111,6 @@ void App_GpsTask(void *arg)
 
     uint8_t gpsData[256];
 
-    TrackSession track_session;
     track_session.start();
 
     for(;;)
