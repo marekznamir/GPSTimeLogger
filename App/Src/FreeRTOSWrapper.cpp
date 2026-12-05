@@ -21,8 +21,6 @@
 #include "PWM_Dimming.h"
 #include "Display/Inc/DisplayContext.hpp"
 
-namespace cmd = Command;
-
 uint8_t dmaBufferGpsRx[DMA_BUFFER_SIZE];
 uint8_t dmaBufferClientRx[DMA_BUFFER_SIZE];
 
@@ -37,8 +35,8 @@ bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
 
 // comprende?
 
-cmd::Terminal terminal0;
-TrackSession track_session;
+Display::Command::Terminal Display::terminal0;
+Delta::TrackSession track_session;
 
 void initialise()
 {
@@ -50,20 +48,20 @@ void initialise()
     keyb_n_leds_init();
 
     /* DisplayContext setup: */
-    set_brightness_level(&DeviceCfg.brightness_level);
-    set_save_settings_callback(save_settings);
-    set_display_cords(
+    Display::set_brightness_level(&DeviceCfg.brightness_level);
+    Display::set_save_settings_callback(save_settings);
+    Display::set_display_cords(
         []() -> std::size_t {
             return track_session.getRefLap().size;
         },
-        [](std::size_t idx) -> DisplayPoint {
-            const Cords& ref = track_session.getRefLap();
+        [](std::size_t idx) -> Display::DisplayPoint {
+            const Delta::Cords& ref = track_session.getRefLap();
             if (ref.data == nullptr || idx >= ref.size)
             {
-                return DisplayPoint{};
+                return Display::DisplayPoint{};
             }
-            const Point& p = ref.data[idx];
-            return DisplayPoint{ p.x, p.y, p.t, p.headMot };
+            const Delta::Point& p = ref.data[idx];
+            return Display::DisplayPoint{ p.x, p.y, p.t, p.headMot };
         }
     );
 }
@@ -72,7 +70,7 @@ bool IS_INITIALISED = false;
 
 void App_MainTask(void *arg)
 {
-    DisplayController displayController;
+    Display::DisplayController displayController;
 
     if(!IS_INITIALISED)
     {
@@ -120,7 +118,7 @@ void App_GpsTask(void *arg)
         UBX_NAV_PVT payload;
         if(UBXFrameDecode(gpsData, payload.data) == 0)
         {
-            terminal0.clear();
+            Display::terminal0.clear();
             track_session.processData(
                 payload.pvt.lat,
                 payload.pvt.lon,
@@ -132,11 +130,11 @@ void App_GpsTask(void *arg)
                 payload.pvt.gnssFixOK && !payload.pvt.invalidLlh,
                 payload.pvt.sAcc
             );
-            terminal0.printf("Delta [ms]: %d\n", track_session.getDelta());
-            terminal0.printf("Velocity [mm^2/s^2]: %d\n", (payload.pvt.velN * payload.pvt.velE));
-            terminal0.printf("Lat [deg * 10^7]: %d\n", payload.pvt.lat);
-            terminal0.printf("Lon [deg * 10^7]: %d\n", payload.pvt.lon);
-            terminal0.printf("Fix:  %d %d\n", payload.pvt.fixType, payload.pvt.numSV);
+            Display::terminal0.printf("Delta [ms]: %d\n", track_session.getDelta());
+            Display::terminal0.printf("Velocity [mm^2/s^2]: %d\n", (payload.pvt.velN * payload.pvt.velE));
+            Display::terminal0.printf("Lat [deg * 10^7]: %d\n", payload.pvt.lat);
+            Display::terminal0.printf("Lon [deg * 10^7]: %d\n", payload.pvt.lon);
+            Display::terminal0.printf("Fix:  %d %d\n", payload.pvt.fixType, payload.pvt.numSV);
             HAL_UART_Transmit_DMA(&huart2, gpsData, messageSize);
         }
         osDelay(1);

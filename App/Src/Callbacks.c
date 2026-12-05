@@ -1,6 +1,5 @@
 #include "Callbacks.h"
 #include "NEO_M9N/NEO_M9N.hpp"
-#include "Display/Inc/Callbacks.hpp"
 #include "FreeRTOSWrapper.hpp"
 
 #include "usart.h"

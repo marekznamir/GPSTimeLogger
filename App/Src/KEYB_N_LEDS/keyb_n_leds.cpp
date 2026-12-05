@@ -80,16 +80,16 @@ void keyb_n_leds()
     switch(CURR_COM_PIN)
     {
         case COM0_Pin:
-            process_button(PHY_BTN_DOWN, sw0);
-            process_button(PHY_BTN_UP,   sw1);
+            process_button(BTN_DOWN, sw0);
+            process_button(BTN_UP,   sw1);
             break;
         case COM1_Pin:
-            process_button(PHY_BTN_BACK, sw0);
-            process_button(PHY_BTN_OK,   sw1);
+            process_button(BTN_BACK, sw0);
+            process_button(BTN_OK,   sw1);
             break;
         case COM2_Pin:
-            process_button(PHY_BTN_FN,   sw0);
-            process_button(PHY_BTN_VIEW, sw1);
+            process_button(BTN_FN,   sw0);
+            process_button(BTN_VIEW, sw1);
             break;
     }
 }
