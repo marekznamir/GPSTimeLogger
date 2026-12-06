@@ -100,6 +100,18 @@ const osThreadAttr_t KeybNLeds_attributes = {
   .stack_size = sizeof(KeybNLedsBuffer),
   .priority = (osPriority_t) osPriorityAboveNormal,
 };
+/* Definitions for SdCard */
+osThreadId_t SdCardHandle;
+uint32_t SdCardBuffer[ 2048 ];
+osStaticThreadDef_t SdCardControlBlock;
+const osThreadAttr_t SdCard_attributes = {
+  .name = "SdCard",
+  .cb_mem = &SdCardControlBlock,
+  .cb_size = sizeof(SdCardControlBlock),
+  .stack_mem = &SdCardBuffer[0],
+  .stack_size = sizeof(SdCardBuffer),
+  .priority = (osPriority_t) osPriorityLow,
+};
 /* Definitions for buttonQueue */
 osMessageQueueId_t buttonQueueHandle;
 uint8_t buttonQueueBuffer[ 16 * sizeof( uint8_t ) ];
@@ -122,6 +134,17 @@ const osMessageQueueAttr_t screenQueue_attributes = {
   .mq_mem = &screenQueueBuffer,
   .mq_size = sizeof(screenQueueBuffer)
 };
+/* Definitions for sdCardQueue */
+osMessageQueueId_t sdCardQueueHandle;
+uint8_t sdCardQueueBuffer[ 16 * sizeof( uint8_t ) ];
+osStaticMessageQDef_t sdCardQueueControlBlock;
+const osMessageQueueAttr_t sdCardQueue_attributes = {
+  .name = "sdCardQueue",
+  .cb_mem = &sdCardQueueControlBlock,
+  .cb_size = sizeof(sdCardQueueControlBlock),
+  .mq_mem = &sdCardQueueBuffer,
+  .mq_size = sizeof(sdCardQueueBuffer)
+};
 /* Definitions for spiSem */
 osSemaphoreId_t spiSemHandle;
 osStaticSemaphoreDef_t spiSemControlBlock;
@@ -140,6 +163,7 @@ void StartMainTask(void *argument);
 void StartGpsTask(void *argument);
 void StartCfgTask(void *argument);
 void StartKeybNLeds(void *argument);
+void StartSdCardTask(void *argument);
 
 extern void MX_USB_DEVICE_Init(void);
 void MX_FREERTOS_Init(void); /* (MISRA C 2004 rule 8.1) */
@@ -206,6 +230,9 @@ void MX_FREERTOS_Init(void) {
   /* creation of screenQueue */
   screenQueueHandle = osMessageQueueNew (64, sizeof(uint8_t), &screenQueue_attributes);
 
+  /* creation of sdCardQueue */
+  sdCardQueueHandle = osMessageQueueNew (16, sizeof(uint8_t), &sdCardQueue_attributes);
+
   /* USER CODE BEGIN RTOS_QUEUES */
   /* add queues, ... */
   /* USER CODE END RTOS_QUEUES */
@@ -222,6 +249,9 @@ void MX_FREERTOS_Init(void) {
 
   /* creation of KeybNLeds */
   KeybNLedsHandle = osThreadNew(StartKeybNLeds, NULL, &KeybNLeds_attributes);
+
+  /* creation of SdCard */
+  SdCardHandle = osThreadNew(StartSdCardTask, NULL, &SdCard_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -296,6 +326,21 @@ void StartKeybNLeds(void *argument)
   /* Infinite loop */
   App_KeybNLeds(NULL);
   /* USER CODE END StartKeybNLeds */
+}
+
+/* USER CODE BEGIN Header_StartSdCardTask */
+/**
+* @brief Function implementing the SdCard thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartSdCardTask */
+void StartSdCardTask(void *argument)
+{
+  /* USER CODE BEGIN StartSdCardTask */
+  /* Infinite loop */
+  App_SdCard(NULL);
+  /* USER CODE END StartSdCardTask */
 }
 
 /* Private application code --------------------------------------------------*/

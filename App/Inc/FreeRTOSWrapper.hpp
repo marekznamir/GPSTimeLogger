@@ -11,9 +11,16 @@ extern "C" {
 extern osThreadId_t MainHandle;
 extern osThreadId_t GpsHandle;
 extern osThreadId_t CfgHandle;
+extern osThreadId_t KeybNLedsHandle;
+extern osThreadId_t SdCardHandle;
+
+extern osMessageQueueId_t buttonQueueHandle;
+extern osMessageQueueId_t screenQueueHandle;
+extern osMessageQueueId_t sdCardQueueHandle;
 
 extern osSemaphoreId_t spiSemHandle;
 
+#define FLAG_SD_READY (1U << 0)
 #define FLAG_START_CFG (1U << 0)
 #define FLAG_START_GPS (1U << 0)
 
@@ -34,6 +41,8 @@ void App_GpsTask(void *arg);
 void App_CfgTask(void *arg);
 
 void App_KeybNLeds(void *arg);
+
+void App_SdCard(void *arg);
 
 #ifdef __cplusplus
 }

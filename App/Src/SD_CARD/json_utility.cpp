@@ -35,6 +35,54 @@ void parse_settings(const char *json_buf, size_t len)
     }
 }
 
+void parse_track_json(const char* json_buf, size_t len)
+{
+    jsmn_parser p;
+    jsmntok_t t[32];
+
+    jsmn_init(&p);
+    int r = jsmn_parse(&p, json_buf, len, t, sizeof(t) / sizeof(t[0]));
+
+    if (r < 1 || t[0].type != JSMN_OBJECT)
+    {
+
+    }
+
+    constexpr std::size_t KEYS_SIZE = 9;
+
+    const char* keys[] = {
+        "id",
+        "lat0",
+        "lon0",
+        "sf_dir_x",
+        "sf_dir_y",
+        "sf_x",
+        "sf_y",
+        "sf_head_mot",
+        "fastest_lap"
+    };
+
+    int64_t values[KEYS_SIZE];
+
+    auto find_val_from_key_lambda([&](int64_t* value){
+        for (int j = 1; j < r; j++)
+        {
+            if (jsoneq(json_buf, &t[j], keys[i]) == 0 && (j + 1) < r)
+            {
+                value = (uint8_t)strtoll(json_buf + t[j + 1].start, NULL, 10);
+                j++;
+            }
+        }
+    })
+
+    for(size_t i{}; i < KEYS_SIZE; i++)
+    {
+        
+    }
+
+
+}
+
 int json_update_uint(char *json_buf, size_t buf_size, const char *key, uint16_t new_val)
 {
     jsmn_parser p;

@@ -28,9 +28,6 @@ uint8_t dmaBufferClientRx[DMA_BUFFER_SIZE];
 StreamBufferHandle_t xStreamBufferGps = nullptr;
 StreamBufferHandle_t xStreamBufferClient = nullptr;
 
-extern osMessageQueueId_t buttonQueueHandle;
-extern osMessageQueueId_t screenQueueHandle;
-
 static std::atomic<bool> requestTrackSessionStart{false};
 
 // importante
@@ -82,6 +79,7 @@ void initialise()
             osMessageQueuePut(screenQueueHandle, &id, 0, 0);
         }
     });
+    //track_session.set_request_track_save_calback();
 }
 
 bool IS_INITIALISED = false;
@@ -202,5 +200,13 @@ void App_KeybNLeds(void *arg)
     for(;;)
     {
         keyb_n_leds();
+    }
+}
+
+void App_SdCard(void *arg)
+{
+    for(;;)
+    {
+
     }
 }

@@ -5,6 +5,33 @@
 #include "bsp_driver_sd.h"
 #include "ff.h"
 
+#include <atomic>
+
+namespace {
+
+constexpr std::size_t MAX_SD_TRACK_POINTS = 6000;
+
+SDCords sd_cords{};
+std::atomic<bool> track_save_busy{false};
+SDTrackMetadata pending_track_metadata{};
+SDPoint pending_track_points[MAX_SD_TRACK_POINTS]{};
+std::size_t pending_track_points_count = 0;
+
+void save_track(const SDTrackMetadata& metadata, const SDPoint* points, std::size_t size)
+{
+    (void)metadata;
+    (void)points;
+    (void)size;
+}
+
+} // namespace
+
+void set_sd_cords(std::size_t (*get_size)(), SDPoint (*get_point)(std::size_t idx))
+{
+    sd_cords.get_size = get_size;
+    sd_cords.get_point = get_point;
+}
+
 uint8_t SD_MOUNT()
 {
     if(BSP_SD_IsDetected() != SD_PRESENT)
@@ -55,17 +82,20 @@ void SD_INIT()
     -.config/settings.cfg
     -tracks/example.trck
     -session/{track_id}_{date}.sesh
+    OLD IDEA
     */
 
     const char* CONFIG_DIR_PATH = ".config";
     const char* SESSIONS_DIR_PATH = "sessions";
     const char* TRACKS_DIR_PATH = "tracks";
+    const char* TRACKS_BIN_DIR_PATH = "tracks/bin";
 
     // check for config dir if exists
 
     f_mkdir(CONFIG_DIR_PATH);
     f_mkdir(SESSIONS_DIR_PATH);
     f_mkdir(TRACKS_DIR_PATH);
+    f_mkdir(TRACKS_BIN_DIR_PATH);
 
     FIL settings_cfg;
 
@@ -141,6 +171,47 @@ void save_settings()
     }
 
     f_close(&settings_cfg);
+}
+
+bool prepare_track_save(const SDTrackMetadata& metadata)
+{
+    if (track_save_busy.load(std::memory_order_acquire))
+    {
+        return false;
+    }
+
+    pending_track_metadata = metadata;
+
+    std::size_t count = 0;
+    if (sd_cords.get_size != nullptr && sd_cords.get_point != nullptr)
+    {
+        const std::size_t src_size = sd_cords.get_size();
+        count = (src_size <= MAX_SD_TRACK_POINTS) ? src_size : MAX_SD_TRACK_POINTS;
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            pending_track_points[i] = sd_cords.get_point(i);
+        }
+    }
+    pending_track_points_count = count;
+
+    track_save_busy.store(true, std::memory_order_release);
+    return true;
+}
+
+void cancel_track_save()
+{
+    track_save_busy.store(false, std::memory_order_release);
+}
+
+void save_pending_track()
+{
+    if (!track_save_busy.load(std::memory_order_acquire))
+    {
+        return;
+    }
+
+    save_track(pending_track_metadata, pending_track_points, pending_track_points_count);
+    track_save_busy.store(false, std::memory_order_release);
 }
 
 
