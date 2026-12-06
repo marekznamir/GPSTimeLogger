@@ -39,6 +39,7 @@ bool IS_IN_CFG_MODE = false; // temp val, dla trybu configure
 Display::DisplayController displayController;
 Display::Command::Terminal Display::terminal0;
 Delta::TrackSession track_session;
+SDCard sd_card;
 
 
 void initialise()
@@ -73,22 +74,6 @@ void initialise()
         requestTrackSessionStart.store(true);
     });
 
-    /* SD_CARD setup: */
-    set_sd_cords(
-        []() -> std::size_t {
-            return track_session.getRefLap().size;
-        },
-        [](std::size_t idx) -> SDPoint {
-            const Delta::Cords& ref = track_session.getRefLap();
-            if (ref.data == nullptr || idx >= ref.size)
-            {
-                return SDPoint{};
-            }
-            const Delta::Point& p = ref.data[idx];
-            return SDPoint{ p.x, p.y, p.t, p.headMot };
-        }
-    );
-
     /* Delta setup: */
     track_session.set_request_screen_callback([](Delta::ScreenId screen_id) {
         if (screenQueueHandle != nullptr)
@@ -111,15 +96,16 @@ void initialise()
             data.sf_x,
             data.sf_y,
             data.sf_head_mot,
-            data.fastest_lap
+            data.fastest_lap,
+            1
         };
 
-        if (prepare_track_save(meta))
+        if (sd_card.set_track_data(meta))
         {
             const SdCmdId cmd = SD_CMD_SAVE_TRACK;
             if (osMessageQueuePut(sdCardQueueHandle, &cmd, 0, 0) != osOK)
             {
-                cancel_track_save();
+                sd_card.cancel_track_save();
             }
         }
     });
@@ -252,7 +238,7 @@ void App_SdCard(void *arg)
     osDelay(200);
     device_cfg_init();
     MX_SDMMC1_SD_Init();
-    SD_INIT();
+    sd_card.init();
     osThreadFlagsSet(MainHandle, FLAG_SD_READY);
 
     SdCmdId cmd = 0;
@@ -263,10 +249,10 @@ void App_SdCard(void *arg)
             switch (cmd)
             {
                 case SD_CMD_SAVE_SETTINGS:
-                    save_settings();
+                    sd_card.save_settings();
                     break;
                 case SD_CMD_SAVE_TRACK:
-                    save_pending_track();
+                    sd_card.save_track();
                     break;
                 default:
                     break;

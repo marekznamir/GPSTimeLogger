@@ -5,19 +5,12 @@
 #include "bsp_driver_sd.h"
 #include "ff.h"
 
-#include <cstddef>
+#include <atomic>
 #include <cstdint>
 
 using SdCmdId = uint8_t;
 constexpr SdCmdId SD_CMD_SAVE_SETTINGS = 0x01;
 constexpr SdCmdId SD_CMD_SAVE_TRACK    = 0x02;
-
-struct SDPoint {
-    int32_t x;
-    int32_t y;
-    uint32_t t;
-    int32_t headMot;
-};
 
 struct SDTrackMetadata {
     int64_t lat0;
@@ -28,35 +21,26 @@ struct SDTrackMetadata {
     int32_t sf_y;
     int32_t sf_head_mot;
     uint32_t fastest_lap;
-    uint32_t id = 0;
+    uint32_t id = 1;
 };
 
-struct SDCords {
-    std::size_t (*get_size)() = nullptr;
-    SDPoint (*get_point)(std::size_t idx) = nullptr;
+class SDCard {
+private:
+    SDTrackMetadata current_track_{};
+    std::atomic<bool> track_save_busy_{false};
+
+public:
+    SDCard() = default;
+
+    uint8_t mount();
+    FRESULT search_file(const char* fname);
+    void init();
+
+    void save_settings();
+
+    bool set_track_data(const SDTrackMetadata& metadata);
+    void cancel_track_save();
+    void save_track();
 };
-
-void set_sd_cords(std::size_t (*get_size)(), SDPoint (*get_point)(std::size_t idx));
-
-
-// static struct {
-//     DIR config_dir;
-//     DIR tracks_dir;
-//     DIR sessions_dir;
-// } FS_CONTEXT;
-
-uint8_t SD_MOUNT();
-
-FRESULT fr_search_file(char* fname);
-
-void SD_INIT();
-
-void save_settings();
-
-bool prepare_track_save(const SDTrackMetadata& metadata);
-
-void cancel_track_save();
-
-void save_pending_track();
 
 #endif
