@@ -28,6 +28,7 @@ struct SDTrackMetadata {
     int32_t sf_y;
     int32_t sf_head_mot;
     uint32_t fastest_lap;
+    uint32_t id = 0;
 };
 
 struct SDCords {

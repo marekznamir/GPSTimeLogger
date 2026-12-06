@@ -43,16 +43,18 @@ Delta::TrackSession track_session;
 
 void initialise()
 {
-    osDelay(200);
-    device_cfg_init();
     pwm_dimming_init();
-    MX_SDMMC1_SD_Init();
-    SD_INIT();
     keyb_n_leds_init();
 
     /* DisplayContext setup: */
     Display::set_brightness_level(&DeviceCfg.brightness_level);
-    Display::set_save_settings_callback(save_settings);
+    Display::set_save_settings_callback([]() {
+        if (sdCardQueueHandle != nullptr)
+        {
+            const SdCmdId cmd = SD_CMD_SAVE_SETTINGS;
+            osMessageQueuePut(sdCardQueueHandle, &cmd, 0, 0);
+        }
+    });
     Display::set_display_cords(
         []() -> std::size_t {
             return track_session.getRefLap().size;
@@ -71,6 +73,22 @@ void initialise()
         requestTrackSessionStart.store(true);
     });
 
+    /* SD_CARD setup: */
+    set_sd_cords(
+        []() -> std::size_t {
+            return track_session.getRefLap().size;
+        },
+        [](std::size_t idx) -> SDPoint {
+            const Delta::Cords& ref = track_session.getRefLap();
+            if (ref.data == nullptr || idx >= ref.size)
+            {
+                return SDPoint{};
+            }
+            const Delta::Point& p = ref.data[idx];
+            return SDPoint{ p.x, p.y, p.t, p.headMot };
+        }
+    );
+
     /* Delta setup: */
     track_session.set_request_screen_callback([](Delta::ScreenId screen_id) {
         if (screenQueueHandle != nullptr)
@@ -79,7 +97,32 @@ void initialise()
             osMessageQueuePut(screenQueueHandle, &id, 0, 0);
         }
     });
-    //track_session.set_request_track_save_calback();
+    track_session.set_request_track_save_callback([](const Delta::TrackData& data) {
+        if (sdCardQueueHandle == nullptr)
+        {
+            return;
+        }
+
+        const SDTrackMetadata meta{
+            data.lat0,
+            data.lon0,
+            data.sf_dir_x,
+            data.sf_dir_y,
+            data.sf_x,
+            data.sf_y,
+            data.sf_head_mot,
+            data.fastest_lap
+        };
+
+        if (prepare_track_save(meta))
+        {
+            const SdCmdId cmd = SD_CMD_SAVE_TRACK;
+            if (osMessageQueuePut(sdCardQueueHandle, &cmd, 0, 0) != osOK)
+            {
+                cancel_track_save();
+            }
+        }
+    });
 }
 
 bool IS_INITIALISED = false;
@@ -88,6 +131,7 @@ void App_MainTask(void *arg)
 {
     if(!IS_INITIALISED)
     {
+        osThreadFlagsWait(FLAG_SD_READY, osFlagsWaitAny, osWaitForever);
         initialise();
         displayController.init();
 
@@ -205,8 +249,32 @@ void App_KeybNLeds(void *arg)
 
 void App_SdCard(void *arg)
 {
+    osDelay(200);
+    device_cfg_init();
+    MX_SDMMC1_SD_Init();
+    SD_INIT();
+    osThreadFlagsSet(MainHandle, FLAG_SD_READY);
+
+    SdCmdId cmd = 0;
     for(;;)
     {
-
+        if (sdCardQueueHandle != nullptr && osMessageQueueGet(sdCardQueueHandle, &cmd, nullptr, osWaitForever) == osOK)
+        {
+            switch (cmd)
+            {
+                case SD_CMD_SAVE_SETTINGS:
+                    save_settings();
+                    break;
+                case SD_CMD_SAVE_TRACK:
+                    save_pending_track();
+                    break;
+                default:
+                    break;
+            }
+        }
+        else
+        {
+            osDelay(50);
+        }
     }
 }
