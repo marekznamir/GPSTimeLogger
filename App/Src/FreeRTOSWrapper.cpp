@@ -29,6 +29,8 @@ StreamBufferHandle_t xStreamBufferGps = nullptr;
 StreamBufferHandle_t xStreamBufferClient = nullptr;
 
 static std::atomic<bool> requestTrackSessionStart{false};
+static char sessionStartDate[32] = "0000-00-00_00-00-00";
+static bool sessionDateCaptured = false;
 
 // importante
 
@@ -97,10 +99,10 @@ void initialise()
             data.sf_y,
             data.sf_head_mot,
             data.fastest_lap,
-            1
+            0
         };
 
-        if (sd_card.set_track_data(meta))
+        if (sd_card.set_track_data(meta, sessionStartDate))
         {
             const SdCmdId cmd = SD_CMD_SAVE_TRACK;
             if (osMessageQueuePut(sdCardQueueHandle, &cmd, 0, 0) != osOK)
@@ -108,6 +110,24 @@ void initialise()
                 sd_card.cancel_track_save();
             }
         }
+    });
+    track_session.set_request_fastest_lap_save_callback([](const Delta::Cords* cords) {
+        if (sdCardQueueHandle == nullptr)
+        {
+            return;
+        }
+
+        if (sd_card.set_fastest_lap_data(cords))
+        {
+            const SdCmdId cmd = SD_CMD_SAVE_FASTEST_LAP;
+            if (osMessageQueuePut(sdCardQueueHandle, &cmd, 0, 0) != osOK)
+            {
+                sd_card.cancel_fastest_lap_save();
+            }
+        }
+    });
+    track_session.set_request_session_log_append_callback([](const Delta::Cords* cords) {
+        sd_card.append_session_log(cords);
     });
 }
 
@@ -169,6 +189,9 @@ void App_GpsTask(void *arg)
 
         if (requestTrackSessionStart.exchange(false))
         {
+            sd_card.request_session_close();
+            std::snprintf(sessionStartDate, sizeof(sessionStartDate), "0000-00-00_00-00-00");
+            sessionDateCaptured = false;
             track_session.start();
             sessionStarted = true;
         }
@@ -178,6 +201,22 @@ void App_GpsTask(void *arg)
         {
             if (sessionStarted)
             {
+                if (!sessionDateCaptured && payload.pvt.validDate && payload.pvt.validTime)
+                {
+                    std::snprintf(
+                        sessionStartDate,
+                        sizeof(sessionStartDate),
+                        "%04u-%02u-%02u_%02u-%02u-%02u",
+                        static_cast<unsigned>(payload.pvt.year),
+                        static_cast<unsigned>(payload.pvt.month),
+                        static_cast<unsigned>(payload.pvt.day),
+                        static_cast<unsigned>(payload.pvt.hour),
+                        static_cast<unsigned>(payload.pvt.min),
+                        static_cast<unsigned>(payload.pvt.sec)
+                    );
+                    sessionDateCaptured = true;
+                }
+
                 Display::terminal0.clear();
                 track_session.processData(
                     payload.pvt.lat,
@@ -196,6 +235,14 @@ void App_GpsTask(void *arg)
                 Display::terminal0.printf("Lon [deg * 10^7]: %d\n", payload.pvt.lon);
                 Display::terminal0.printf("Fix:  %d %d\n", payload.pvt.fixType, payload.pvt.numSV);
             }
+            else 
+            {
+                if(!(payload.pvt.gnssFixOK) || payload.pvt.fixType < 3)
+                {
+                    //TemporaryLatLon.update(payload.pvt.lat, payload.pvt.lon);
+                }
+            }
+
             HAL_UART_Transmit_DMA(&huart2, gpsData, messageSize);
         }
         osDelay(1);
@@ -253,6 +300,15 @@ void App_SdCard(void *arg)
                     break;
                 case SD_CMD_SAVE_TRACK:
                     sd_card.save_track();
+                    break;
+                case SD_CMD_SAVE_FASTEST_LAP:
+                    sd_card.save_fastest_lap();
+                    break;
+                case SD_CMD_SESSION_LOG_APPEND:
+                    sd_card.append_session_chunks();
+                    break;
+                case SD_CMD_SESSION_CLOSE:
+                    sd_card.close_session();
                     break;
                 default:
                     break;
