@@ -4,7 +4,7 @@
 extern "C" {
 #endif
 
-void App_Init(void);
+void app_init(void);
 
 #ifdef __cplusplus
 }

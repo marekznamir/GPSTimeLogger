@@ -1,7 +1,10 @@
 #include "App.hpp"
+#include <stdio.h>
 
 int main()
 {
-    App_Init();
+    app_init();
+    
+    printf("Hello world!\n");
     return 0;
 }
