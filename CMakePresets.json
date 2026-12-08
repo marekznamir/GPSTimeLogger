@@ -1,0 +1,80 @@
+{
+    "version": 3,
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "generator": "Ninja",
+            "binaryDir": "${sourceDir}/build/${presetName}"
+        },
+        {
+            "name": "win32-base",
+            "hidden": true,
+            "inherits": "base",
+            "cacheVariables": {
+                "TARGET_PLATFORM": "WIN32",
+                "CMAKE_C_COMPILER": "C:/msys64/ucrt64/bin/gcc.exe",
+                "CMAKE_CXX_COMPILER": "C:/msys64/ucrt64/bin/g++.exe"
+            }
+        },
+        {
+            "name": "stm32-base",
+            "hidden": true,
+            "inherits": "base",
+            "toolchainFile": "${sourceDir}/cmake/gcc-arm-none-eabi.cmake",
+            "cacheVariables": {
+                "TARGET_PLATFORM": "STM32"
+            }
+        },
+        {
+            "name": "WIN32-Debug",
+            "displayName": "WIN32 Debug",
+            "inherits": "win32-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "WIN32-Release",
+            "displayName": "WIN32 Release",
+            "inherits": "win32-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        },
+        {
+            "name": "STM32-Debug",
+            "displayName": "STM32 Debug",
+            "inherits": "stm32-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
+            "name": "STM32-Release",
+            "displayName": "STM32 Release",
+            "inherits": "stm32-base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "WIN32-Debug",
+            "configurePreset": "WIN32-Debug"
+        },
+        {
+            "name": "WIN32-Release",
+            "configurePreset": "WIN32-Release"
+        },
+        {
+            "name": "STM32-Debug",
+            "configurePreset": "STM32-Debug"
+        },
+        {
+            "name": "STM32-Release",
+            "configurePreset": "STM32-Release"
+        }
+    ]
+}
