@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AppQueues.hpp"
+#include "Display/DisplayController.hpp"
 #include "Rtos/StaticTask.hpp"
 
 namespace app
@@ -13,7 +14,8 @@ private:
     static constexpr std::size_t kStackWords = 2048;
 
     StaticTask<kStackWords> _task{};
-    AppQueues* _queues{nullptr};
+    AppQueues* _queues{ nullptr };
+    Display::DisplayController _displayController;
 
     static void taskEntry(void* arg);
     [[noreturn]] void run();

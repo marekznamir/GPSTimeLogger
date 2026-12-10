@@ -16,14 +16,19 @@ void MainTask::taskEntry(void* arg)
 
 void MainTask::run()
 {
+    _displayController.init();
+    _displayController.draw();
+
     QueueItem msg{};
     for (;;)
     {
-        if (_queues != nullptr && _queues->appQueue.receive(msg, pdMS_TO_TICKS(100)))
+        if (_queues != nullptr && _queues->appQueue.receive(msg, pdMS_TO_TICKS(50)))
         {
             (void)msg;
             // TODO: handle application events
         }
+
+        _displayController.draw();
     }
 }
 
