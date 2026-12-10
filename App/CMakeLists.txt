@@ -10,8 +10,8 @@ set_target_properties(App PROPERTIES
 )
 
 file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/Src/*.c"
-    "${CMAKE_CURRENT_SOURCE_DIR}/Src/*.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
 )
 
 target_sources(App PRIVATE
@@ -19,7 +19,7 @@ target_sources(App PRIVATE
 )
 
 target_include_directories(App PUBLIC
-    "${CMAKE_CURRENT_SOURCE_DIR}/Inc"
+    "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
 target_compile_options(App PRIVATE

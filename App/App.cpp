@@ -1,0 +1,30 @@
+#include "App.hpp"
+#include "AppQueues.hpp"
+#include "Tasks/GpsTask.hpp"
+#include "Tasks/KeybLedsTask.hpp"
+#include "Tasks/MainTask.hpp"
+#include "Tasks/SdCardTask.hpp"
+
+static app::AppQueues g_queues;
+static app::MainTask g_mainTask;
+static app::GpsTask g_gpsTask;
+static app::KeybLedsTask g_keybLedsTask;
+static app::SdCardTask g_sdCardTask;
+
+extern "C" void app_init(void)
+{
+    if (!g_queues.init())
+    {
+        configASSERT(false);
+        return;
+    }
+
+    // Start lower/equal-priority tasks before keybnleds_task (prio 32 > Default prio 24).
+    const bool ok =
+        g_gpsTask.start(g_queues) &&
+        g_sdCardTask.start(g_queues) &&
+        g_mainTask.start(g_queues) &&
+        g_keybLedsTask.start(g_queues);
+
+    configASSERT(ok);
+}
