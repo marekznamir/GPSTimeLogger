@@ -28,6 +28,9 @@ endif()
 
 add_executable(${CMAKE_PROJECT_NAME})
 
+# Third-party libraries
+add_subdirectory(External/u8g2-2.37.1)
+
 # Shared application code
 add_subdirectory(App)
 

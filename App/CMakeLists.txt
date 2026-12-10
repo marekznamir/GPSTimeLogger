@@ -22,6 +22,10 @@ target_include_directories(App PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}"
 )
 
+target_link_libraries(App PUBLIC
+    u8g2
+)
+
 target_compile_options(App PRIVATE
     -Wall
     -Wextra
