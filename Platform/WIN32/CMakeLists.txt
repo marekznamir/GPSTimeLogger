@@ -42,4 +42,6 @@ target_include_directories(Platform_WIN32 PUBLIC
 
 target_link_libraries(Platform_WIN32 PUBLIC
     App
+    user32
+    gdi32
 )
