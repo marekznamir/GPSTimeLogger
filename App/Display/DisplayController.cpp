@@ -1,8 +1,7 @@
 #include "Display/DisplayController.hpp"
 #include "Interface/DisplayPort.hpp"
+#include "Screens/LearningScreen.hpp"
 #include "u8g2.h"
-
-#include <utility>
 
 namespace Display
 {
@@ -10,15 +9,13 @@ namespace Display
 u8g2_t u8g2;
 
 template<typename Screen, typename... Args>
-void DisplayController::set_screen(Args&&... args)
+void DisplayController::setScreen(Args&&... args)
 {
     currentScreen.emplace<Screen>(std::forward<Args>(args)...);
 }
 
 void DisplayController::init()
 {
-    set_screen<MainScreen>();
-
     u8g2_Setup_uc1698_240x160_f(
         &u8g2,
         U8G2_R0,
@@ -30,11 +27,13 @@ void DisplayController::init()
     u8g2_SetPowerSave(&u8g2, 0);
     u8g2_SetContrast(&u8g2, 50);
     u8g2_ClearBuffer(&u8g2);
+
+    setScreen<MainScreen>();
 }
 
 void DisplayController::draw()
 {
-    std::visit([](auto&& screen) {
+    std::visit([](auto&& screen){
         screen.draw();
     }, currentScreen);
 
@@ -42,6 +41,13 @@ void DisplayController::draw()
         u8g2_GetBufferPtr(&u8g2),
         app::port::display::kBufferSizeBytes
     );
+}
+
+void DisplayController::handleButton(app::port::input::Button button)
+{
+    std::visit([button](auto&& screen) {
+        screen.handleButton(button);
+    }, currentScreen);
 }
 
 } // namespace Display

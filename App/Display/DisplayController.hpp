@@ -2,16 +2,18 @@
 
 #include <variant>
 #include "Display/Screens/MainScreen.hpp"
+#include "Interface/InputPort.hpp"
+#include "Screens/LearningScreen.hpp"
 
 namespace Display
 {
 
 class DisplayController {
 private:
-    std::variant<MainScreen> currentScreen;
+    std::variant<MainScreen, LearningScreen> currentScreen;
 
     template<typename Screen, typename... Args>
-    void set_screen(Args&&... args);
+    void setScreen(Args&&... args);
 
 public:
     DisplayController() = default;
@@ -19,6 +21,7 @@ public:
 
     void init();
     void draw();
+    void handleButton(app::port::input::Button button);
 };
 
 } // namespace Display

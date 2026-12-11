@@ -1,4 +1,6 @@
 #include "Tasks/KeybLedsTask.hpp"
+#include "AppEvents.hpp"
+#include "Interface/InputPort.hpp"
 
 namespace app
 {
@@ -16,10 +18,17 @@ void KeybLedsTask::taskEntry(void* arg)
 
 void KeybLedsTask::run()
 {
-    (void)_queues;
+    port::input::Button button{};
     for (;;)
     {
-        vTaskDelay(pdMS_TO_TICKS(20));
+        while (port::input::pollButton(button))
+        {
+            if (_queues != nullptr)
+            {
+                _queues->appQueue.send(makeButtonEvent(button), 0);
+            }
+        }
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 
