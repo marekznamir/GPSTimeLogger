@@ -69,6 +69,13 @@ elseif(TARGET_PLATFORM STREQUAL "WIN32")
         App
         winmm
     )
+
+    add_custom_command(TARGET ${CMAKE_PROJECT_NAME} POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+            "${CMAKE_CURRENT_SOURCE_DIR}/Platform/WIN32/data"
+            "$<TARGET_FILE_DIR:${CMAKE_PROJECT_NAME}>/data"
+        COMMENT "Copying WIN32 GPS simulation data"
+    )
 else()
     message(FATAL_ERROR "Unsupported TARGET_PLATFORM='${TARGET_PLATFORM}'. Expected STM32 or WIN32.")
 endif()

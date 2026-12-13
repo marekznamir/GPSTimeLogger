@@ -1,6 +1,9 @@
 #include "Interface/DisplayPort.hpp"
 #include "Interface/InputPort.hpp"
+#include "Interface/GpsPort.hpp"
+
 #include "Port/Win32Display.hpp"
+#include "Port/Win32Gps.hpp"
 
 namespace app::port::display
 {
@@ -39,3 +42,19 @@ bool pollButton(Button& outButton)
 }
 
 } // namespace app::port::input
+
+namespace app::port::gps
+{
+
+bool init(StaticStreamBuffer<256, 1>& streamBuffer)
+{
+    auto& streamer = platform::win32::UbxFramesStreamer::instance();
+    
+    streamer.setSendCallback([&streamBuffer](const void* data, std::size_t sizeBytes, TickType_t ticksToWait) {
+        return streamBuffer.send(data, sizeBytes, ticksToWait);
+    });
+
+    return streamer.start();
+}
+
+} // namespace app::port::gps

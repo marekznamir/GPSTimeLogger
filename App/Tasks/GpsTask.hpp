@@ -1,6 +1,7 @@
 #pragma once
 
 #include "AppQueues.hpp"
+#include "Interface/GpsPort.hpp"
 #include "Rtos/StaticTask.hpp"
 
 namespace app
@@ -14,6 +15,7 @@ private:
 
     StaticTask<kStackWords> _task{};
     AppQueues* _queues{nullptr};
+    StaticStreamBuffer<256, 1> _staticStreamBufferGps{};
 
     static void taskEntry(void* arg);
     void run();
