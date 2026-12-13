@@ -1,6 +1,6 @@
 #pragma once
 
-#include "IScreen.hpp"
+#include "Display/Screens/IScreen.hpp"
 
 namespace Display {
 
@@ -12,7 +12,7 @@ public:
 
     void draw();
 
-    void handleButton(app::port::input::Button button);
+    std::optional<ScreenId> handleButton(app::port::input::Button button);
 };
 
 }

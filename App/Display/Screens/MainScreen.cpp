@@ -2,6 +2,7 @@
 #include "mui.h"
 #include "u8g2.h"
 #include <cstdint>
+#include <utility>
 
 namespace Display
 {
@@ -39,8 +40,8 @@ MainScreen::MainScreen()
         MUIF_GOTO(mui_u8g2_btn_goto_w1_pi),
         MUIF("BR", MUIF_CFLAG_IS_CURSOR_SELECTABLE, &_brightnessCfg, mui_u8g2_u8_fixed_width_bar_wm_mse_pf),
         MUIF_BUTTON("BK", mui_u8g2_btn_back_wm_fi),
-        MUIF("LT", MUIF_CFLAG_IS_CURSOR_SELECTABLE, this, &onLearnNewTrack),
-        MUIF("CT", MUIF_CFLAG_IS_CURSOR_SELECTABLE, this, &onChooseTrack)
+        MUIF("LT", MUIF_CFLAG_IS_CURSOR_SELECTABLE, this, &MainScreen::onLearnNewTrack),
+        MUIF("CT", MUIF_CFLAG_IS_CURSOR_SELECTABLE, this, &MainScreen::onChooseTrack)
     }
 {
     mui_Init(&_ui, &u8g2, kFds, muifList, sizeof(muifList) / sizeof(muifList[0]));
@@ -58,7 +59,7 @@ void MainScreen::draw()
     u8g2_SendBuffer(&u8g2);
 }
 
-void MainScreen::handleButton(app::port::input::Button button)
+std::optional<ScreenId> MainScreen::handleButton(app::port::input::Button button)
 {
     using app::port::input::Button;
 
@@ -101,6 +102,8 @@ void MainScreen::handleButton(app::port::input::Button button)
         case Button::FN:
             break;
     }
+
+    return std::exchange(_pendingScreen, std::nullopt);
 }
 
 uint8_t MainScreen::onLearnNewTrack(mui_t* ui, uint8_t msg)
@@ -111,8 +114,11 @@ uint8_t MainScreen::onLearnNewTrack(mui_t* ui, uint8_t msg)
             mui_u8g2_draw_button_pi(ui, 120, 4, ui->text); // mandatory to draw it in menu
             break;
         case MUIF_MSG_CURSOR_SELECT:
-            
+        {
+            auto* self = static_cast<MainScreen*>(muif_get_data(ui->uif));
+            self->_pendingScreen = ScreenId::LearningScreen;
             break;
+        }
     }
     return 0;
 }
@@ -125,7 +131,11 @@ uint8_t MainScreen::onChooseTrack(mui_t* ui, uint8_t msg)
             mui_u8g2_draw_button_pi(ui, 120, 4, ui->text);
             break;
         case MUIF_MSG_CURSOR_SELECT:
+        {
+            auto* self = static_cast<MainScreen*>(muif_get_data(ui->uif));
+            self->_pendingScreen = ScreenId::ChooseTrackScreen;
             break;
+        }
     }
     return 0;
 }

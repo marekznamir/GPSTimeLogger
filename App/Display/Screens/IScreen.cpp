@@ -1,4 +1,5 @@
 #include "Display/Screens/IScreen.hpp"
+#include "Display/Screens/LearningScreen.hpp"
 #include "Display/Screens/MainScreen.hpp"
 
 namespace Display
@@ -11,11 +12,12 @@ void IScreen<T>::draw()
 }
 
 template <typename T>
-void IScreen<T>::handleButton(app::port::input::Button button)
+std::optional<ScreenId> IScreen<T>::handleButton(app::port::input::Button button)
 {
-    static_cast<T*>(this)->handleButton(button);
+    return static_cast<T*>(this)->handleButton(button);
 }
 
 template class IScreen<MainScreen>;
+template class IScreen<LearningScreen>;
 
 } // namespace Display

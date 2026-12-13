@@ -1,5 +1,6 @@
 #include "Display/DisplayController.hpp"
 #include "Interface/DisplayPort.hpp"
+#include "Screens/IScreen.hpp"
 #include "Screens/LearningScreen.hpp"
 #include "u8g2.h"
 
@@ -12,6 +13,21 @@ template<typename Screen, typename... Args>
 void DisplayController::setScreen(Args&&... args)
 {
     currentScreen.emplace<Screen>(std::forward<Args>(args)...);
+}
+
+void DisplayController::switchScreen(ScreenId screen)
+{
+    switch (screen)
+    {
+        case ScreenId::MainScreen:
+            setScreen<MainScreen>();
+            break;
+        case ScreenId::LearningScreen:
+            setScreen<LearningScreen>();
+            break;
+        case ScreenId::ChooseTrackScreen:
+            break;
+    }
 }
 
 void DisplayController::init()
@@ -45,9 +61,17 @@ void DisplayController::draw()
 
 void DisplayController::handleButton(app::port::input::Button button)
 {
-    std::visit([button](auto&& screen) {
-        screen.handleButton(button);
+    auto next = std::visit([button](auto&& screen) {
+        return screen.handleButton(button);
     }, currentScreen);
+
+    /*
+    If next != std::nullopt we call switchScreen()
+    */
+    if (next)
+    {
+        switchScreen(*next);
+    }
 }
 
 } // namespace Display

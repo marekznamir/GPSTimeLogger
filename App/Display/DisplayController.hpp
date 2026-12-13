@@ -1,9 +1,12 @@
 #pragma once
 
-#include <variant>
 #include "Display/Screens/MainScreen.hpp"
 #include "Interface/InputPort.hpp"
+#include "Screens/IScreen.hpp"
 #include "Screens/LearningScreen.hpp"
+
+#include <variant>
+#include <optional>
 
 namespace Display
 {
@@ -15,6 +18,7 @@ private:
     template<typename Screen, typename... Args>
     void setScreen(Args&&... args);
 
+    void switchScreen(ScreenId screen);
 public:
     DisplayController() = default;
     ~DisplayController() = default;
