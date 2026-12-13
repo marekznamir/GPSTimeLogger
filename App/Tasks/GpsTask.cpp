@@ -1,4 +1,6 @@
 #include "Tasks/GpsTask.hpp"
+#include "Ubx/UbxUtility.hpp"
+#include <iostream>
 
 namespace app
 {
@@ -33,10 +35,12 @@ void GpsTask::run()
 
     for (;;)
     {
+        uint8_t payloadBuf[256];
         auto messageSize = _staticStreamBufferGps.receive(gpsData, sizeof(gpsData), pdMS_TO_TICKS(100));
-        if (messageSize > 0)
+        if (messageSize > 0 && recieveUbxNavPvt(gpsData, payloadBuf) == 0)
         {
-            // TODO: decode UBX-NAV-PVT frame and forward to Delta / queues
+            const auto* payload = reinterpret_cast<UBX_NAV_PVT*>(payloadBuf);
+            std::cout << payload->pvt.lon << std::endl;
         }
     }
 }
