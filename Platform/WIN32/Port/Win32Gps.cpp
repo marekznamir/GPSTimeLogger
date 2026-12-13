@@ -117,7 +117,7 @@ void UbxFramesStreamer::run()
         const std::size_t sent = _sendCallback(frame, kUbxNavPvtFrameBytes, portMAX_DELAY);
         if (sent == kUbxNavPvtFrameBytes)
         {
-            frameIndex = (frameIndex + 1) % frameCount;
+            frameIndex = (frameIndex + 17) % frameCount;
         }
 
         vTaskDelayUntil(&lastWakeTime, kFramePeriodTicks);
