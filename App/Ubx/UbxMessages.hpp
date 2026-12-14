@@ -1,3 +1,6 @@
+#pragma once
+
+#include <cstddef>
 #include <cstdint>
 
 constexpr std::size_t NAV_PVT_PAYLOAD_LEN = 92;

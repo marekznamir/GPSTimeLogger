@@ -1,6 +1,6 @@
 #include "Tasks/GpsTask.hpp"
+#include "AppEvents.hpp"
 #include "Ubx/UbxUtility.hpp"
-#include <iostream>
 
 namespace app
 {
@@ -40,7 +40,7 @@ void GpsTask::run()
         if (messageSize > 0 && recieveUbxNavPvt(gpsData, payloadBuf) == 0)
         {
             const auto* payload = reinterpret_cast<UBX_NAV_PVT*>(payloadBuf);
-            std::cout << payload->pvt.lon << std::endl;
+            _queues->trackSesssionQueue.send(makeGpsEvent(payload), 0);
         }
     }
 }

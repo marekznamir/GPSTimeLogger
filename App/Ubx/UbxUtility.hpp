@@ -1,3 +1,5 @@
+#pragma once
+
 #include "UbxMessages.hpp"
 
 uint8_t decodeUbxFrame(uint8_t* frame, uint8_t* payload, uint8_t* message_class, uint8_t* message_id, uint16_t* pLen);

@@ -4,12 +4,14 @@
 #include "Tasks/KeybLedsTask.hpp"
 #include "Tasks/MainTask.hpp"
 #include "Tasks/SdCardTask.hpp"
+#include "Tasks/TrackSessionTask.hpp"
 
 static app::AppQueues g_queues;
 static app::MainTask g_mainTask;
 static app::GpsTask g_gpsTask;
 static app::KeybLedsTask g_keybLedsTask;
 static app::SdCardTask g_sdCardTask;
+static app::TrackSessionTask g_trackSessionTask;
 
 extern "C" void app_init(void)
 {
@@ -24,7 +26,8 @@ extern "C" void app_init(void)
         g_gpsTask.start(g_queues) &&
         g_sdCardTask.start(g_queues) &&
         g_mainTask.start(g_queues) &&
-        g_keybLedsTask.start(g_queues);
+        g_keybLedsTask.start(g_queues) &&
+        g_trackSessionTask.start(g_queues);
 
     configASSERT(ok);
 }

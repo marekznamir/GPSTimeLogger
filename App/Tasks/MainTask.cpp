@@ -20,14 +20,14 @@ void MainTask::run()
     _displayController.init();
     _displayController.draw();
 
-    auto handleEvent = [this](QueueItem item) {
+    auto handleEvent = [this](QueueItem64 item) {
         if (getAppEventType(item) == AppEventType::ButtonPressed)
         {
             _displayController.handleButton(getButtonFromEvent(item));
         }
     };
 
-    QueueItem msg{};
+    QueueItem64 msg{};
     for (;;)
     {
         if (_queues != nullptr && _queues->appQueue.receive(msg, pdMS_TO_TICKS(50)))

@@ -16,7 +16,7 @@ void SdCardTask::taskEntry(void* arg)
 
 void SdCardTask::run()
 {
-    QueueItem msg{};
+    QueueItem64 msg{};
     for (;;)
     {
         if (_queues != nullptr && _queues->sdCardQueue.receive(msg, pdMS_TO_TICKS(500)))
