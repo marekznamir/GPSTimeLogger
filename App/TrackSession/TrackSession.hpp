@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "Common/EventStructures.hpp"
 #include "TrackSessionUtility.hpp"
 
 namespace app::delta
@@ -20,6 +21,9 @@ enum class SessionState {
 class TrackSession {
 private:
     SessionState session_state{ SessionState::FIRST_POS };
+
+    uint32_t startTime{};
+    uint32_t sessionStartTime{};
 
     int64_t lat0{};
     int64_t lon0{};
@@ -46,21 +50,22 @@ private:
 
     std::size_t last_ref_idx{};
 
-    void startTimer();
-    void resetTimer(uint32_t offset_ms = 0);
+    void startTimer(uint32_t itow);
+    void resetTimer(uint32_t itow, uint32_t offset);
+    uint32_t getElapsedLapMs(uint32_t itow) const;
+    uint32_t getElapsedSessionMs(uint32_t itow) const;
 
     void findStartFinishPoint(std::size_t p0_idx, int64_t eps);
 
-    void findFirstPos(int32_t& lat, int32_t& lon, int32_t& height, int32_t& velN, int32_t& velE, int32_t& headMot);
-    void learning(int32_t& lat, int32_t& lon, int32_t& height, int32_t& velN, int32_t& velE, int32_t& headMot);
-    void normal(int32_t& lat, int32_t& lon, int32_t& height, int32_t& velN, int32_t& velE, int32_t& headMot);
+    void findFirstPos(int32_t lat, int32_t lon, uint32_t iTOW);
+    void learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t iTOW);
+    void normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t iTOW);
 public:
     TrackSession() = default;
 
     void start();
 
-    void processData(int32_t& lat, int32_t& lon, int32_t& height, int32_t& velN, int32_t& velE, int32_t& headMot,
-                     uint8_t fixType = 3, bool gnssFixOK = true, uint32_t sAcc = 0);   
+    void processData(const GpsEvent& gpsEvent);   
 };
 
 }

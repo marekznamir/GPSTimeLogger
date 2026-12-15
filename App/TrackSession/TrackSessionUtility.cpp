@@ -85,6 +85,17 @@ std::pair<std::size_t, Point*> douglasPeucker(Point* data, std::size_t size, int
     return best;
 }
 
-
+uint32_t diffItow(uint32_t nowItow, uint32_t startItow)
+{
+    if (nowItow >= startItow)
+    {
+        return nowItow - startItow;
+    }
+    if ((startItow - nowItow) > (MAX_ITOW_VAL / 2U))
+    {
+        return (MAX_ITOW_VAL - startItow) + nowItow;
+    }
+    return 0;
+}
 
 }
