@@ -17,7 +17,7 @@ struct AppQueues
 
     StaticQueue<QueueItem64, kAppQueueLen> appQueue{};
     StaticQueue<QueueItem64, kSdCardQueueLen> sdCardQueue{};
-    StaticQueue<GpsEvent, kTrackSesssionQueueLen> trackSesssionQueue{};
+    StaticQueue<TrackSessionEvent, kTrackSesssionQueueLen> trackSesssionQueue{};
 
     bool init()
     {

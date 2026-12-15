@@ -1,5 +1,7 @@
 #include "Tasks/MainTask.hpp"
 #include "AppEvents.hpp"
+#include "Common/EventStructures.hpp"
+#include "Display/DisplayController.hpp"
 
 namespace app
 {
@@ -23,7 +25,30 @@ void MainTask::run()
     auto handleEvent = [this](QueueItem64 item) {
         if (getAppEventType(item) == AppEventType::ButtonPressed)
         {
-            _displayController.handleButton(getButtonFromEvent(item));
+            auto uiAction = _displayController.handleButton(getButtonFromEvent(item));
+
+            switch(uiAction)
+            {
+                case Display::UiAction::StartLearningSession:
+                {
+                    TrackSessionEvent msg{};
+                    msg.type = TrackSessionEventType::StartSession;
+                    _queues->trackSesssionQueue.send(msg);
+                    break;
+                }
+                case Display::UiAction::None:
+                    break;
+            }
+        }
+        else if(getAppEventType(item) == AppEventType::ChangeScreenRequested)
+        {
+            _displayController.switchScreen(getScreenFromEvent(item));
+            /* TODO:
+            Handle ChangeScreenRequested
+            Inform mainTask on state changed in trackSession and vice versa
+            Change screen from TrackSessionTask and vice versas
+            */
+        
         }
     };
 

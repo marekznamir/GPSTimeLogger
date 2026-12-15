@@ -2,6 +2,7 @@
 
 #include "AppQueues.hpp"
 #include "Rtos/StaticTask.hpp"
+#include "TrackSession/TrackSession.hpp"
 
 namespace app
 {
@@ -14,6 +15,8 @@ private:
 
     StaticTask<kStackWords> _task{};
     AppQueues* _queues{ nullptr };
+
+    delta::TrackSession trackSession;
 
     static void taskEntry(void* arg);
     void run();

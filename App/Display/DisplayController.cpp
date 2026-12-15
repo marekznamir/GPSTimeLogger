@@ -59,7 +59,7 @@ void DisplayController::draw()
     );
 }
 
-void DisplayController::handleButton(app::port::input::Button button)
+UiAction DisplayController::handleButton(app::port::input::Button button)
 {
     auto next = std::visit([button](auto&& screen) {
         return screen.handleButton(button);
@@ -68,10 +68,19 @@ void DisplayController::handleButton(app::port::input::Button button)
     /*
     If next != std::nullopt we call switchScreen()
     */
-    if (next)
+    if (!next)
     {
-        switchScreen(*next);
+        return UiAction::None;
     }
+
+    switchScreen(*next);
+
+    if (*next == ScreenId::LearningScreen)
+    {
+        return UiAction::StartLearningSession;
+    }
+
+    return UiAction::None;
 }
 
 } // namespace Display

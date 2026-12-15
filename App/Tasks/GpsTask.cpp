@@ -38,7 +38,7 @@ void GpsTask::run()
         if (messageSize > 0 && recieveUbxNavPvt(gpsData, payloadBuf) == 0)
         {
             const auto* payload = reinterpret_cast<UBX_NAV_PVT*>(payloadBuf);
-            _queues->trackSesssionQueue.send(makeGpsEvent(payload), 0);
+            _queues->trackSesssionQueue.send(makeTrackSessionGpsEvent(payload), 0);
         }
     }
 }

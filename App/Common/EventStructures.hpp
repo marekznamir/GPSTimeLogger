@@ -38,4 +38,16 @@ struct GpsEvent {
     bool     dateTimeValid; // validDate && validTime
 };
 
+enum class TrackSessionEventType {
+    GpsData = 0x00,
+    StartSession = 0x01,
+};
+
+struct TrackSessionEvent {
+    TrackSessionEventType type;
+    union {
+        GpsEvent gps;
+    } data;
+};
+
 }
