@@ -29,8 +29,6 @@ void GpsTask::taskEntry(void* arg)
 
 void GpsTask::run()
 {
-    (void)_queues;
-
     uint8_t gpsData[256];
 
     for (;;)

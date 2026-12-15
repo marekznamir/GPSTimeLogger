@@ -18,8 +18,6 @@ void TrackSessionTask::taskEntry(void* arg)
 
 void TrackSessionTask::run()
 {
-    (void)_queues;
-
     GpsEvent msg{};
     for (;;)
     {

@@ -21,7 +21,6 @@ void SdCardTask::run()
     {
         if (_queues != nullptr && _queues->sdCardQueue.receive(msg, pdMS_TO_TICKS(500)))
         {
-            (void)msg;
             // TODO: handle SD card logging request
         }
     }
