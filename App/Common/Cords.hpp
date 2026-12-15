@@ -16,6 +16,8 @@ struct Point {
     bool isSameDirection(const Point& other) const;
 };
 
+int64_t hypotsqrd(Point& a, Point& b);
+
 extern std::pmr::vector<Point> refLap;
 extern std::pmr::vector<Point> currLap;
 
