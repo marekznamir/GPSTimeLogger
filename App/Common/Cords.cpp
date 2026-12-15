@@ -25,14 +25,14 @@ void cordsInit()
     currLap.reserve(MAX_CORDS_NUM_OF_POINTS);
 }
 
-int64_t hypotsqrd(Point& a, Point& b)
+int64_t hypotsqrd(const Point& a, const Point& b)
 {
     int64_t dx = a._x - b._x;
     int64_t dy = a._y - b._y;
     return (dx * dx + dy * dy);
 }
 
-bool Point::inRange(Point& other)
+bool Point::inRange(const Point& other) const
 {
     constexpr int64_t tolerance = 6000 * 6000; 
 

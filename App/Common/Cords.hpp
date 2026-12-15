@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <vector>
 
@@ -12,11 +13,11 @@ struct Point {
     uint32_t _t;
     int32_t _headMot;
 
-    bool inRange(Point& other);
+    bool inRange(const Point& other) const;
     bool isSameDirection(const Point& other) const;
 };
 
-int64_t hypotsqrd(Point& a, Point& b);
+int64_t hypotsqrd(const Point& a, const Point& b);
 
 extern std::pmr::vector<Point> refLap;
 extern std::pmr::vector<Point> currLap;

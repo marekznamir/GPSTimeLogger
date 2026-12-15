@@ -1,9 +1,9 @@
 #include "TrackSessionUtility.hpp"
 
-namespace app::TrackSession
+namespace app::delta
 {
 
-std::pair<int32_t, int32_t> gpstoxy(int32_t& lat, int32_t& lon, int64_t& lat0, int64_t& lon0, int64_t cosLat0)
+std::pair<int32_t, int32_t> gpstoxy(int32_t lat, int32_t lon, int64_t lat0, int64_t lon0, int64_t cosLat0)
 {
     constexpr int64_t R_MM = 6378137LL * 1000LL; // earths radius [mm]
     constexpr int64_t RAD_TO_DEG1E7 = 572957795LL; // (180 * 10^7) / pi
@@ -13,7 +13,7 @@ std::pair<int32_t, int32_t> gpstoxy(int32_t& lat, int32_t& lon, int64_t& lat0, i
     return { x, y };
 }
 
-int64_t perpendicularDistanceSquared(Point& p0, Point& p1, Point& p2)
+int64_t perpendicularDistanceSquared(const Point& p0, const Point& p1, const Point& p2)
 {
     int64_t dx = (static_cast<int64_t>(p2._x) - p1._x) / 100; // [dm] 
     int64_t dy = (static_cast<int64_t>(p2._y) - p1._y) / 100; // [dm]
@@ -28,7 +28,7 @@ int64_t perpendicularDistanceSquared(Point& p0, Point& p1, Point& p2)
     return ((num * num) / den) * 10000; // [mm^2]
 }
 
-std::pair<std::size_t, const Point*> douglasPeucker(Point* data, std::size_t size, int64_t eps_squared)
+std::pair<std::size_t, Point*> douglasPeucker(Point* data, std::size_t size, int64_t eps_squared)
 {
     if(size <= 2)
     {
@@ -38,7 +38,7 @@ std::pair<std::size_t, const Point*> douglasPeucker(Point* data, std::size_t siz
     static std::size_t pending_ends[MAX_CORDS_NUM_OF_POINTS];
     std::size_t stack_top{};
 
-    auto best = std::pair{ 0, data };
+    std::pair<std::size_t, Point*> best{ 0, data };
     int64_t best_len{ -1 };
 
     std::size_t first{};
