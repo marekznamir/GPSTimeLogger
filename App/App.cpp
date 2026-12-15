@@ -5,6 +5,7 @@
 #include "Tasks/MainTask.hpp"
 #include "Tasks/SdCardTask.hpp"
 #include "Tasks/TrackSessionTask.hpp"
+#include "Common/Cords.hpp"
 
 static app::AppQueues g_queues;
 static app::MainTask g_mainTask;
@@ -15,6 +16,8 @@ static app::TrackSessionTask g_trackSessionTask;
 
 extern "C" void app_init(void)
 {
+    app::cordsInit();
+
     if (!g_queues.init())
     {
         configASSERT(false);

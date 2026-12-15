@@ -6,18 +6,14 @@ namespace app
 
 constexpr std::size_t LAP_BUF_SIZE = MAX_CORDS_NUM_OF_POINTS * sizeof(Point);
 
-alignas(std::max_align_t) static uint8_t refLapBuf[LAP_BUF_SIZE];
-alignas(std::max_align_t) static uint8_t currLapBuf[LAP_BUF_SIZE];
+alignas(std::max_align_t) static uint8_t lapsBuf[2 * LAP_BUF_SIZE];
 
-std::pmr::monotonic_buffer_resource refMbr{
-    refLapBuf, sizeof(refLapBuf)
-};
-std::pmr::monotonic_buffer_resource currMbr{
-    currLapBuf, sizeof(currLapBuf)
+std::pmr::monotonic_buffer_resource mbr{
+    lapsBuf, sizeof(lapsBuf)
 };
 
-std::pmr::vector<Point> refLap{&refMbr};
-std::pmr::vector<Point> currLap{&currMbr};
+std::pmr::vector<Point> refLap{&mbr};
+std::pmr::vector<Point> currLap{&mbr};
 
 void cordsInit()
 {
