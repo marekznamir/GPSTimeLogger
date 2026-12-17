@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "Common/Cords.hpp"
 #include "Common/EventStructures.hpp"
 #include "TrackSessionUtility.hpp"
 
@@ -55,17 +56,17 @@ private:
     uint32_t getElapsedLapMs(uint32_t itow) const;
     uint32_t getElapsedSessionMs(uint32_t itow) const;
 
-    void findStartFinishPoint(std::size_t p0_idx, int64_t eps);
+    void findStartFinishPoint(std::pmr::vector<Point>& refLap, std::size_t p0_idx, int64_t eps);
 
     void findFirstPos(int32_t lat, int32_t lon, uint32_t iTOW);
-    void learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t iTOW);
-    void normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t iTOW);
+    void learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t iTOW, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap);
+    void normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t iTOW, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap);
 public:
     TrackSession() = default;
 
-    void start();
+    void start(Laps& laps);
 
-    void processData(const GpsEvent& gpsEvent);   
+    void processData(const GpsEvent& gpsEvent, Laps& laps);   
 };
 
 }

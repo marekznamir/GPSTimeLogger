@@ -38,7 +38,7 @@ uint32_t TrackSession::getElapsedSessionMs(uint32_t itow) const
     return diffItow(itow, sessionStartTime);
 }
 
-void TrackSession::findStartFinishPoint(std::size_t p0_idx, int64_t eps)
+void TrackSession::findStartFinishPoint(std::pmr::vector<Point>& refLap, std::size_t p0_idx, int64_t eps)
 {
     Point* lap_data = refLap.data() + p0_idx;
     std::size_t lap_size = refLap.size() - p0_idx;
@@ -126,7 +126,7 @@ void TrackSession::findFirstPos(int32_t lat, int32_t lon, uint32_t itow)
     startTimer(itow);
 }
 
-void TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t itow)
+void TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t itow, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap)
 {
     if (refLap.size() < MAX_CORDS_NUM_OF_POINTS)
     {
@@ -167,7 +167,7 @@ void TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t 
 
             std::size_t lap_size = refLap.size() - i;
 
-            findStartFinishPoint(i, 3000);
+            findStartFinishPoint(refLap, i, 3000);
 
             uint32_t sf_t = sf_point._t;
             for (std::size_t j = 0; j < lap_size; j++)
@@ -195,7 +195,7 @@ void TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t 
     }
 }
 
-void TrackSession::normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t itow)
+void TrackSession::normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t itow, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap)
 {
     uint32_t t = getElapsedLapMs(itow);
     // uint32_t session_t = getElapsedSessionMs(itow);
@@ -291,15 +291,15 @@ void TrackSession::normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t it
     currLap.push_back(curr_point);
 }
 
-void TrackSession::start()
+void TrackSession::start(Laps& laps)
 {
     session_state = SessionState::FIRST_POS;
 
     startTime = 0;
     sessionStartTime = 0;
 
-    refLap.clear();
-    currLap.clear();
+    laps.ref.clear();
+    laps.curr.clear();
 
     lat0 = 0;
     lon0 = 0;
@@ -322,7 +322,7 @@ void TrackSession::start()
     delta = 0;
 }
 
-void TrackSession::processData(const GpsEvent& gpsEvent)
+void TrackSession::processData(const GpsEvent& gpsEvent, Laps& laps)
 {
     constexpr uint32_t MAX_SPEED_ACC_MM_S = 400; // [mm/s] (~1.44 km/h)
     if (!gpsEvent.fixValid || gpsEvent.fixType < 3 || gpsEvent.sAcc > MAX_SPEED_ACC_MM_S)
@@ -338,18 +338,21 @@ void TrackSession::processData(const GpsEvent& gpsEvent)
         moving_samples_count = 0;
         return; // below 2 km/h not analysing anything
     }
+    
+    auto& refLap = laps.ref;
+    auto& currLap = laps.curr;
 
     switch(session_state)
     {
         case SessionState::NORMAL:
         {
-            normal(gpsEvent.lat, gpsEvent.lon, gpsEvent.headMot, gpsEvent.iTOW);
+            normal(gpsEvent.lat, gpsEvent.lon, gpsEvent.headMot, gpsEvent.iTOW, refLap, currLap);
             break;
         }
 
         case SessionState::LEARNING:
         {
-            learning(gpsEvent.lat, gpsEvent.lon, gpsEvent.headMot, gpsEvent.iTOW);
+            learning(gpsEvent.lat, gpsEvent.lon, gpsEvent.headMot, gpsEvent.iTOW, refLap, currLap);
             break;
         }
         case SessionState::FIRST_POS:

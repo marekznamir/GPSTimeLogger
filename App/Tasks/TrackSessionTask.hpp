@@ -1,6 +1,8 @@
 #pragma once
 
 #include "AppQueues.hpp"
+#include "Common/Cords.hpp"
+#include "Rtos/StaticMutex.hpp"
 #include "Rtos/StaticTask.hpp"
 #include "TrackSession/TrackSession.hpp"
 
@@ -15,6 +17,7 @@ private:
 
     StaticTask<kStackWords> _task{};
     AppQueues* _queues{ nullptr };
+    StaticMutex<app::Laps>* _lapsMutex{ nullptr };
 
     delta::TrackSession trackSession;
 
@@ -22,7 +25,7 @@ private:
     void run();
 
 public:
-    bool start(AppQueues& queues);
+    bool start(AppQueues& queues, StaticMutex<app::Laps>& lapsMutex);
 };
 
 } // namespace app

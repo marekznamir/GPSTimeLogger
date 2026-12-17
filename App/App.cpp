@@ -1,5 +1,6 @@
 #include "App.hpp"
 #include "AppQueues.hpp"
+#include "Rtos/StaticMutex.hpp"
 #include "Tasks/GpsTask.hpp"
 #include "Tasks/KeybLedsTask.hpp"
 #include "Tasks/MainTask.hpp"
@@ -8,6 +9,8 @@
 #include "Common/Cords.hpp"
 
 static app::AppQueues g_queues;
+static app::StaticMutex<app::Laps> g_lapsMutex(app::lapsStorage());
+
 static app::MainTask g_mainTask;
 static app::GpsTask g_gpsTask;
 static app::KeybLedsTask g_keybLedsTask;
@@ -18,7 +21,7 @@ extern "C" void app_init(void)
 {
     app::cordsInit();
 
-    if (!g_queues.init())
+    if (!g_queues.init() || !g_lapsMutex.init())
     {
         configASSERT(false);
         return;
@@ -30,7 +33,7 @@ extern "C" void app_init(void)
         g_sdCardTask.start(g_queues) &&
         g_mainTask.start(g_queues) &&
         g_keybLedsTask.start(g_queues) &&
-        g_trackSessionTask.start(g_queues);
+        g_trackSessionTask.start(g_queues, g_lapsMutex);
 
     configASSERT(ok);
 }

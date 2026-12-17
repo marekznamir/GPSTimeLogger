@@ -6,34 +6,9 @@
 namespace app
 {
 
-template<typename T>
-class StaticMutex;
-
-class Guard {
-private:
-    StaticMutex& _mutex;
-    bool _locked;
-
-public:
-    Guard(StaticMutex& mutex, TickType_t ticksToWait) : _mutex(mutex)
-    {
-        _locked = (_mutex._handle != nullptr && xSemaphoreTake(_mutex._handle, ticksToWait) == pdTRUE);
-    }
-
-    ~Guard()
-    {
-        if(_locked)
-        {
-            xSemaphoreGive(_mutex._handle);
-        }
-    }
-
-    operator bool() const { return _locked; }
-    T* operator->() const { return &_mutex._resource; }
-    T& operator*() const { return _mutex._resource; }
-};
-
-
+/**
+ * @brief Statically allocated FreeRTOS mutex guarding access to resource T via RAII Guard.
+ */
 template <typename T>
 class StaticMutex {
 private:
@@ -42,6 +17,30 @@ private:
     SemaphoreHandle_t _handle{ nullptr };
 
 public:
+    class Guard {
+    private:
+        StaticMutex& _mutex;
+        bool _locked;
+
+    public:
+        Guard(StaticMutex& mutex, TickType_t ticksToWait)
+            : _mutex(mutex)
+            , _locked(_mutex._handle != nullptr && xSemaphoreTake(_mutex._handle, ticksToWait) == pdTRUE)
+        {}
+
+        ~Guard()
+        {
+            if (_locked)
+            {
+                xSemaphoreGive(_mutex._handle);
+            }
+        }
+
+        operator bool() const { return _locked; }
+        T* operator->() const { configASSERT(_locked); return &_mutex._resource; }
+        T& operator*() const { configASSERT(_locked); return _mutex._resource; }
+    };
+
     StaticMutex(T& resource) : _resource(resource) {}
 
     bool init()
@@ -51,7 +50,6 @@ public:
             return true;
         }
         _handle = xSemaphoreCreateMutexStatic(&_controlBlock);
-        
         return _handle != nullptr;
     }
 

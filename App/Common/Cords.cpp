@@ -4,21 +4,30 @@
 namespace app 
 {
 
-constexpr std::size_t LAP_BUF_SIZE = MAX_CORDS_NUM_OF_POINTS * sizeof(Point);
+Laps& lapsStorage()
+{
+    constexpr std::size_t LAP_BUF_SIZE = MAX_CORDS_NUM_OF_POINTS * sizeof(Point);
+    alignas(std::max_align_t) static uint8_t lapsBuf[2 * LAP_BUF_SIZE];
 
-alignas(std::max_align_t) static uint8_t lapsBuf[2 * LAP_BUF_SIZE];
+    // Both vectors share one buffer resource so std::swap(curr, ref) stays O(1) without allocator mismatch.
+    static std::pmr::monotonic_buffer_resource mbr{
+        lapsBuf, sizeof(lapsBuf)
+    };
 
-std::pmr::monotonic_buffer_resource mbr{
-    lapsBuf, sizeof(lapsBuf)
-};
+    static Laps laps{
+        std::pmr::vector<Point>{&mbr},
+        std::pmr::vector<Point>{&mbr}
+    };
 
-std::pmr::vector<Point> refLap{&mbr};
-std::pmr::vector<Point> currLap{&mbr};
+    return laps;
+}
 
 void cordsInit()
 {
-    refLap.reserve(MAX_CORDS_NUM_OF_POINTS);
-    currLap.reserve(MAX_CORDS_NUM_OF_POINTS);
+    auto& laps = lapsStorage();
+
+    laps.ref.reserve(MAX_CORDS_NUM_OF_POINTS);
+    laps.curr.reserve(MAX_CORDS_NUM_OF_POINTS);
 }
 
 int64_t hypotsqrd(const Point& a, const Point& b)

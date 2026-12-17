@@ -19,10 +19,14 @@ struct Point {
 
 int64_t hypotsqrd(const Point& a, const Point& b);
 
-extern std::pmr::vector<Point> refLap;
-extern std::pmr::vector<Point> currLap;
-
 constexpr std::size_t MAX_CORDS_NUM_OF_POINTS = 6000; // 10 minutes of driving at 10hz
+
+struct Laps {
+    std::pmr::vector<Point> ref;
+    std::pmr::vector<Point> curr;
+};
+
+Laps& lapsStorage();
 
 void cordsInit();
 

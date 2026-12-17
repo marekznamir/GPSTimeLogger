@@ -6,9 +6,10 @@
 namespace app
 {
 
-bool TrackSessionTask::start(AppQueues& queues)
+bool TrackSessionTask::start(AppQueues& queues, StaticMutex<app::Laps>& lapsMutex)
 {
     _queues = &queues;
+    _lapsMutex = &lapsMutex;
 
     return _task.start(kName, kPriority, taskEntry, this);
 }
@@ -26,14 +27,20 @@ void TrackSessionTask::run()
     {
         if (_queues != nullptr && _queues->trackSesssionQueue.receive(msg, pdMS_TO_TICKS(50)))
         {
-            switch(msg.type)
+            if (_lapsMutex != nullptr)
             {
-                case TrackSessionEventType::GpsData:
-                    trackSession.processData(msg.data.gps);
-                    break;
-                case TrackSessionEventType::StartSession:
-                    trackSession.start();
-                    break;
+                if (auto laps = _lapsMutex->lock())
+                {
+                    switch (msg.type)
+                    {
+                        case TrackSessionEventType::GpsData:
+                            trackSession.processData(msg.data.gps, *laps);
+                            break;
+                        case TrackSessionEventType::StartSession:
+                            trackSession.start(*laps);
+                            break;
+                    }
+                }
             }
         }
     }
