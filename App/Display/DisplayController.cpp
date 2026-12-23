@@ -4,6 +4,9 @@
 #include "Screens/LearningScreen.hpp"
 #include "u8g2.h"
 
+#include <type_traits>
+#include <utility>
+
 namespace Display
 {
 
@@ -47,12 +50,40 @@ void DisplayController::init()
     setScreen<MainScreen>();
 }
 
+bool DisplayController::needsLapsData() const
+{
+    return std::visit([](const auto& screen) {
+        return std::remove_reference_t<decltype(screen)>::NEEDS_LAPS_DATA;
+    }, currentScreen);
+}
+
 void DisplayController::draw()
 {
-    std::visit([](auto&& screen){
-        screen.draw();
+    std::visit([](auto&& screen) {
+        if constexpr (!std::remove_reference_t<decltype(screen)>::NEEDS_LAPS_DATA)
+        {
+            screen.draw();
+        }
     }, currentScreen);
+}
 
+void DisplayController::draw(const app::Laps& laps)
+{
+    std::visit([&laps](auto&& screen) {
+        if constexpr (std::remove_reference_t<decltype(screen)>::NEEDS_LAPS_DATA)
+        {
+            screen.draw(laps);
+        }
+        else
+        {
+            screen.draw();
+        }
+    }, currentScreen);
+}
+
+void DisplayController::render()
+{
+    u8g2_SendBuffer(&u8g2);
     app::port::display::render(
         u8g2_GetBufferPtr(&u8g2),
         app::port::display::kBufferSizeBytes

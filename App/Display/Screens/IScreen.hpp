@@ -17,8 +17,9 @@ enum class ScreenId : uint8_t
 template <typename T>
 class IScreen {
 public:
+    static constexpr bool NEEDS_LAPS_DATA = false;
+
     IScreen() = default;
-    void draw();
     std::optional<ScreenId> handleButton(app::port::input::Button button);
 };
 

@@ -6,9 +6,11 @@
 namespace app
 {
 
-bool MainTask::start(AppQueues& queues)
+bool MainTask::start(AppQueues& queues, StaticMutex<app::Laps>& lapsMutex)
 {
     _queues = &queues;
+    _lapsMutex = &lapsMutex;
+
     return _task.start(kName, kPriority, taskEntry, this);
 }
 
@@ -19,8 +21,27 @@ void MainTask::taskEntry(void* arg)
 
 void MainTask::run()
 {
+    auto drawAndRender = [this]() {
+        if (_displayController.needsLapsData())
+        {
+            if (_lapsMutex != nullptr)
+            {
+                if (auto laps = _lapsMutex->lock())
+                {
+                    _displayController.draw(laps.resource());
+                }
+            }
+        }
+        else
+        {
+            _displayController.draw();
+        }
+
+        _displayController.render();
+    };
+
     _displayController.init();
-    _displayController.draw();
+    drawAndRender();
 
     auto handleEvent = [this](QueueItem64 item) {
         if (getAppEventType(item) == AppEventType::ButtonPressed)
@@ -64,7 +85,7 @@ void MainTask::run()
             }
         }
 
-        _displayController.draw();
+        drawAndRender();
     }
 }
 

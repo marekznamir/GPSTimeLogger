@@ -34,10 +34,10 @@ void TrackSessionTask::run()
                     switch (msg.type)
                     {
                         case TrackSessionEventType::GpsData:
-                            trackSession.processData(msg.data.gps, *laps);
+                            trackSession.processData(msg.data.gps, laps.resource());
                             break;
                         case TrackSessionEventType::StartSession:
-                            trackSession.start(*laps);
+                            trackSession.start(laps.resource());
                             break;
                     }
                 }

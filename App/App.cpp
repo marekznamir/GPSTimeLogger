@@ -31,7 +31,7 @@ extern "C" void app_init(void)
     const bool ok =
         g_gpsTask.start(g_queues) &&
         g_sdCardTask.start(g_queues) &&
-        g_mainTask.start(g_queues) &&
+        g_mainTask.start(g_queues, g_lapsMutex) &&
         g_keybLedsTask.start(g_queues) &&
         g_trackSessionTask.start(g_queues, g_lapsMutex);
 

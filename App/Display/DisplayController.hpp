@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Common/Cords.hpp"
 #include "Display/Screens/MainScreen.hpp"
 #include "Interface/InputPort.hpp"
 #include "Screens/IScreen.hpp"
@@ -27,7 +28,10 @@ public:
     ~DisplayController() = default;
 
     void init();
+    bool needsLapsData() const;
     void draw();
+    void draw(const app::Laps& laps);
+    void render();
     UiAction handleButton(app::port::input::Button button);
     void switchScreen(ScreenId screen);
 };

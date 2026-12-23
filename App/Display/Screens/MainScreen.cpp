@@ -55,8 +55,6 @@ void MainScreen::draw()
     u8g2_SetFontMode(&u8g2, 1);
     u8g2_SetBitmapMode(&u8g2, 1);
     mui_Draw(&_ui);
-
-    u8g2_SendBuffer(&u8g2);
 }
 
 std::optional<ScreenId> MainScreen::handleButton(app::port::input::Button button)

@@ -6,9 +6,6 @@
 namespace app
 {
 
-/**
- * @brief Statically allocated FreeRTOS mutex guarding access to resource T via RAII Guard.
- */
 template <typename T>
 class StaticMutex {
 private:
@@ -24,8 +21,8 @@ public:
 
     public:
         Guard(StaticMutex& mutex, TickType_t ticksToWait)
-            : _mutex(mutex)
-            , _locked(_mutex._handle != nullptr && xSemaphoreTake(_mutex._handle, ticksToWait) == pdTRUE)
+            : _mutex(mutex),
+            _locked(_mutex._handle != nullptr && xSemaphoreTake(_mutex._handle, ticksToWait) == pdTRUE)
         {}
 
         ~Guard()
@@ -36,9 +33,9 @@ public:
             }
         }
 
+        T& resource() { configASSERT(_locked); return _mutex._resource; }
+
         operator bool() const { return _locked; }
-        T* operator->() const { configASSERT(_locked); return &_mutex._resource; }
-        T& operator*() const { configASSERT(_locked); return _mutex._resource; }
     };
 
     StaticMutex(T& resource) : _resource(resource) {}

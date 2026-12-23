@@ -3,6 +3,8 @@
 #include "AppQueues.hpp"
 #include "Display/DisplayController.hpp"
 #include "Rtos/StaticTask.hpp"
+#include "Common/Cords.hpp"
+#include "Rtos/StaticMutex.hpp"
 
 namespace app
 {
@@ -16,12 +18,13 @@ private:
     StaticTask<kStackWords> _task{};
     AppQueues* _queues{ nullptr };
     Display::DisplayController _displayController;
+    StaticMutex<app::Laps>* _lapsMutex{ nullptr };
 
     static void taskEntry(void* arg);
     [[noreturn]] void run();
 
 public:
-    bool start(AppQueues& queues);
+    bool start(AppQueues& queues, StaticMutex<app::Laps>& lapsMutex);
 
     
 };
