@@ -6,6 +6,7 @@
 #include "Tasks/MainTask.hpp"
 #include "Tasks/SdCardTask.hpp"
 #include "Tasks/TrackSessionTask.hpp"
+#include "Tasks/PowerSupplyTask.hpp"
 #include "Common/Cords.hpp"
 
 static app::AppQueues g_queues;
@@ -16,6 +17,7 @@ static app::GpsTask g_gpsTask;
 static app::KeybLedsTask g_keybLedsTask;
 static app::SdCardTask g_sdCardTask;
 static app::TrackSessionTask g_trackSessionTask;
+static app::PowerSupplyTask g_powerSupplyTask;
 
 extern "C" void app_init(void)
 {
@@ -33,7 +35,8 @@ extern "C" void app_init(void)
         g_sdCardTask.start(g_queues) &&
         g_mainTask.start(g_queues, g_lapsMutex) &&
         g_keybLedsTask.start(g_queues) &&
-        g_trackSessionTask.start(g_queues, g_lapsMutex);
+        g_trackSessionTask.start(g_queues, g_lapsMutex) &&
+        g_powerSupplyTask.start(g_queues);
 
     configASSERT(ok);
 }
