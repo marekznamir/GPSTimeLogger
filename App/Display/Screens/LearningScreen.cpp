@@ -21,6 +21,11 @@ void LearningScreen::draw(const app::Laps& laps)
 
     const auto& cordsVec = laps.ref;
 
+    if(cordsVec.empty())
+    {
+        u8g2_DrawStr(&u8g2, 30, 30, "Waiting for GPS Data...");
+    }
+
     int32_t xMax{};
     int32_t yMax{};
     int32_t xMin{};

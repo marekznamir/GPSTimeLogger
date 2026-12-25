@@ -27,6 +27,8 @@ void TrackSessionTask::run()
     {
         if (_queues != nullptr && _queues->trackSesssionQueue.receive(msg, pdMS_TO_TICKS(50)))
         {
+            delta::SessionAction sessionAction;
+
             if (_lapsMutex != nullptr)
             {
                 if (auto laps = _lapsMutex->lock())
@@ -34,13 +36,22 @@ void TrackSessionTask::run()
                     switch (msg.type)
                     {
                         case TrackSessionEventType::GpsData:
-                            trackSession.processData(msg.data.gps, laps.resource());
+                            sessionAction = trackSession.processData(msg.data.gps, laps.resource());
                             break;
                         case TrackSessionEventType::StartSession:
                             trackSession.start(laps.resource());
                             break;
                     }
                 }
+            }
+
+            switch (sessionAction)
+            {
+                case delta::SessionAction::None:
+                    break;
+                case delta::SessionAction::LearningFinished:
+                    _queues->appQueue.send(makeChangeScreenEvent(Display::ScreenId::MainScreen));
+                    break;
             }
         }
     }

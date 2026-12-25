@@ -126,7 +126,7 @@ void TrackSession::findFirstPos(int32_t lat, int32_t lon, uint32_t itow)
     startTimer(itow);
 }
 
-void TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t itow, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap)
+SessionAction TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t itow, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap)
 {
     if (refLap.size() < MAX_CORDS_NUM_OF_POINTS)
     {
@@ -138,7 +138,7 @@ void TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t 
 
     if (refLap.size() < 2)
     {
-        return;
+        return SessionAction::None;
     }
 
     auto& curr_point = refLap[refLap.size() - 1];
@@ -190,9 +190,11 @@ void TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t 
 
             currLap.clear();
 
-            break;
+            return SessionAction::LearningFinished;
         }
     }
+
+    return SessionAction::None;
 }
 
 void TrackSession::normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t itow, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap)
@@ -322,13 +324,13 @@ void TrackSession::start(Laps& laps)
     delta = 0;
 }
 
-void TrackSession::processData(const GpsEvent& gpsEvent, Laps& laps)
+SessionAction TrackSession::processData(const GpsEvent& gpsEvent, Laps& laps)
 {
     constexpr uint32_t MAX_SPEED_ACC_MM_S = 400; // [mm/s] (~1.44 km/h)
     if (!gpsEvent.fixValid || gpsEvent.fixType < 3 || gpsEvent.sAcc > MAX_SPEED_ACC_MM_S)
     {
         moving_samples_count = 0;
-        return;
+        return SessionAction::None;
     }
 
     constexpr int64_t VEL_LIMIT = 555LL * 555LL; // [mm/s]
@@ -336,7 +338,7 @@ void TrackSession::processData(const GpsEvent& gpsEvent, Laps& laps)
        (static_cast<int64_t>(gpsEvent.velE) * static_cast<int64_t>(gpsEvent.velE)) < VEL_LIMIT)
     {
         moving_samples_count = 0;
-        return; // below 2 km/h not analysing anything
+        return SessionAction::None; // below 2 km/h not analysing anything
     }
     
     auto& refLap = laps.ref;
@@ -352,8 +354,7 @@ void TrackSession::processData(const GpsEvent& gpsEvent, Laps& laps)
 
         case SessionState::LEARNING:
         {
-            learning(gpsEvent.lat, gpsEvent.lon, gpsEvent.headMot, gpsEvent.iTOW, refLap, currLap);
-            break;
+            return learning(gpsEvent.lat, gpsEvent.lon, gpsEvent.headMot, gpsEvent.iTOW, refLap, currLap);
         }
         case SessionState::FIRST_POS:
         {
@@ -361,6 +362,8 @@ void TrackSession::processData(const GpsEvent& gpsEvent, Laps& laps)
             break;
         }
     }
+
+    return SessionAction::None;
 }
 
 

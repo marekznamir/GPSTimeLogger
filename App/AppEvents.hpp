@@ -22,6 +22,12 @@ constexpr QueueItem64 makeButtonEvent(port::input::Button button)
            static_cast<uint64_t>(button);
 }
 
+constexpr QueueItem64 makeChangeScreenEvent(Display::ScreenId screen)
+{
+    return (static_cast<uint64_t>(AppEventType::ChangeScreenRequested) << 56) |
+           static_cast<uint64_t>(screen);
+}
+
 constexpr AppEventType getAppEventType(QueueItem64 item)
 {
     return static_cast<AppEventType>((item >> 56) & 0xFFU);
@@ -34,8 +40,7 @@ constexpr port::input::Button getButtonFromEvent(QueueItem64 item)
 
 constexpr Display::ScreenId getScreenFromEvent(QueueItem64 item)
 {
-    //TODO
-    return Display::ScreenId::LearningScreen;
+    return static_cast<Display::ScreenId>(item & 0xFFU);
 }
 
 inline TrackSessionEvent makeTrackSessionGpsEvent(const UBX_NAV_PVT* payload)

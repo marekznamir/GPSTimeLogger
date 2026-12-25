@@ -23,7 +23,10 @@ void DisplayController::switchScreen(ScreenId screen)
     switch (screen)
     {
         case ScreenId::MainScreen:
-            setScreen<MainScreen>();
+            if (!std::holds_alternative<MainScreen>(currentScreen))
+            {
+                setScreen<MainScreen>();
+            }
             break;
         case ScreenId::LearningScreen:
             setScreen<LearningScreen>();

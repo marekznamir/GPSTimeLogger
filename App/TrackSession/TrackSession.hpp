@@ -19,6 +19,11 @@ enum class SessionState {
     FIRST_POS
 };
 
+enum class SessionAction {
+    None,
+    LearningFinished,
+};
+
 class TrackSession {
 private:
     SessionState session_state{ SessionState::FIRST_POS };
@@ -59,14 +64,14 @@ private:
     void findStartFinishPoint(std::pmr::vector<Point>& refLap, std::size_t p0_idx, int64_t eps);
 
     void findFirstPos(int32_t lat, int32_t lon, uint32_t iTOW);
-    void learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t iTOW, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap);
+    SessionAction learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t iTOW, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap);
     void normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t iTOW, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap);
 public:
     TrackSession() = default;
 
     void start(Laps& laps);
 
-    void processData(const GpsEvent& gpsEvent, Laps& laps);   
+    SessionAction processData(const GpsEvent& gpsEvent, Laps& laps);
 };
 
 }
