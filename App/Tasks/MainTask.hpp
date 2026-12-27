@@ -7,6 +7,7 @@
 #include "Common/DateTime.hpp"
 #include "PowerSupply/bq25892.hpp"
 #include "Rtos/StaticMutex.hpp"
+#include "TrackSession/TrackSession.hpp"
 
 namespace app
 {
@@ -23,6 +24,7 @@ private:
     StaticMutex<app::Laps>* _lapsMutex{ nullptr };
     StaticMutex<bq25892::DeviceState>* _bqStateMutex{ nullptr };
     StaticMutex<DateTime>* _dateTimeMutex{ nullptr };
+    StaticMutex<delta::SessionTelemetry>* _telemetryMutex{ nullptr };
 
     static void taskEntry(void* arg);
     [[noreturn]] void run();
@@ -31,7 +33,8 @@ public:
     bool start(AppQueues& queues,
                StaticMutex<app::Laps>& lapsMutex,
                StaticMutex<bq25892::DeviceState>& bqStateMutex,
-               StaticMutex<DateTime>& dateTimeMutex);
+               StaticMutex<DateTime>& dateTimeMutex,
+               StaticMutex<delta::SessionTelemetry>& telemetryMutex);
 
     
 };

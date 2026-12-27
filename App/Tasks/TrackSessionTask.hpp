@@ -18,6 +18,7 @@ private:
     StaticTask<kStackWords> _task{};
     AppQueues* _queues{ nullptr };
     StaticMutex<app::Laps>* _lapsMutex{ nullptr };
+    StaticMutex<delta::SessionTelemetry>* _telemetryMutex{ nullptr };
 
     delta::TrackSession trackSession;
 
@@ -25,7 +26,9 @@ private:
     void run();
 
 public:
-    bool start(AppQueues& queues, StaticMutex<app::Laps>& lapsMutex);
+    bool start(AppQueues& queues,
+               StaticMutex<app::Laps>& lapsMutex,
+               StaticMutex<delta::SessionTelemetry>& telemetryMutex);
 };
 
 } // namespace app

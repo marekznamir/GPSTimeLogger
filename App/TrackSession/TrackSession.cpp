@@ -128,10 +128,11 @@ void TrackSession::findFirstPos(int32_t lat, int32_t lon, uint32_t itow)
 
 SessionAction TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, uint32_t itow, std::pmr::vector<Point>& refLap, std::pmr::vector<Point>& currLap)
 {
+    uint32_t t = getElapsedLapMs(itow);
+    _current_lap_time = t;
+
     if (refLap.size() < MAX_CORDS_NUM_OF_POINTS)
     {
-        uint32_t t = getElapsedLapMs(itow);
-
         auto [x, y] = gpstoxy(lat, lon, lat0, lon0, cos_lat0);
         refLap.push_back(Point{ ._x = x, ._y = y, ._t = t, ._headMot = headMot });
     }
@@ -185,6 +186,7 @@ SessionAction TrackSession::learning(int32_t lat, int32_t lon, int32_t headMot, 
             }
             refLap.resize(lap_size);
             fastest_lap  = t_loop_end - t_loop_start;
+            _current_lap_time = 0;
             has_prev_sf_proj = false;
             wait_first_cross = true;
 
@@ -237,6 +239,7 @@ void TrackSession::normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t it
         if (wait_first_cross)
         {
             wait_first_cross = false;
+            _current_lap_time = dt_after;
             currLap.clear();
             currLap.push_back(curr_point);
             last_ref_idx = 0;
@@ -253,7 +256,8 @@ void TrackSession::normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t it
         }
 
         last_ref_idx = 0;
-        delta = 0;
+        _delta = 0;
+        _current_lap_time = dt_after;
         currLap.clear();
         currLap.push_back(curr_point);
 
@@ -261,6 +265,8 @@ void TrackSession::normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t it
     }
 
     if(wait_first_cross) { return; }
+
+    _current_lap_time = t;
 
     if (refLap.empty())
     {
@@ -288,7 +294,7 @@ void TrackSession::normal(int32_t lat, int32_t lon, int32_t headMot, uint32_t it
 
     last_ref_idx = min_idx;
 
-    delta = static_cast<int32_t>(static_cast<int64_t>(curr_point._t) - static_cast<int64_t>(refLap[min_idx]._t));
+    _delta = static_cast<int32_t>(static_cast<int64_t>(curr_point._t) - static_cast<int64_t>(refLap[min_idx]._t));
 
     currLap.push_back(curr_point);
 }
@@ -321,7 +327,9 @@ void TrackSession::start(Laps& laps)
 
     last_ref_idx = 0;
     fastest_lap = UINT32_MAX;
-    delta = 0;
+    _delta = 0;
+    _current_lap_time = 0;
+    _vel = 0;
 }
 
 SessionAction TrackSession::processData(const GpsEvent& gpsEvent, Laps& laps)
@@ -330,14 +338,24 @@ SessionAction TrackSession::processData(const GpsEvent& gpsEvent, Laps& laps)
     if (!gpsEvent.fixValid || gpsEvent.fixType < 3 || gpsEvent.sAcc > MAX_SPEED_ACC_MM_S)
     {
         moving_samples_count = 0;
+        if (!gpsEvent.fixValid || gpsEvent.fixType < 3)
+        {
+            _vel = 0;
+        }
         return SessionAction::None;
     }
+
+    _vel = (gpsEvent.gSpeed > 0) ? static_cast<uint32_t>(gpsEvent.gSpeed) : 0U;
 
     constexpr int64_t VEL_LIMIT = 555LL * 555LL; // [mm/s]
     if((static_cast<int64_t>(gpsEvent.velN) * static_cast<int64_t>(gpsEvent.velN)) +
        (static_cast<int64_t>(gpsEvent.velE) * static_cast<int64_t>(gpsEvent.velE)) < VEL_LIMIT)
     {
         moving_samples_count = 0;
+        if (session_state == SessionState::NORMAL && !wait_first_cross)
+        {
+            _current_lap_time = getElapsedLapMs(gpsEvent.iTOW);
+        }
         return SessionAction::None; // below 2 km/h not analysing anything
     }
     
@@ -366,9 +384,23 @@ SessionAction TrackSession::processData(const GpsEvent& gpsEvent, Laps& laps)
     return SessionAction::None;
 }
 
+SessionTelemetry TrackSession::telemetry() const
+{
+    return SessionTelemetry{
+        _delta,
+        fastest_lap,
+        _current_lap_time,
+        _vel,
+        lap_count,
+        session_state,
+        true
+    };
+}
 
-
-
-
+SessionTelemetry& telemetryStorage()
+{
+    static SessionTelemetry telemetry{};
+    return telemetry;
+}
 
 }

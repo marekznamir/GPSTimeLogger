@@ -6,10 +6,13 @@
 namespace app
 {
 
-bool TrackSessionTask::start(AppQueues& queues, StaticMutex<app::Laps>& lapsMutex)
+bool TrackSessionTask::start(AppQueues& queues,
+                             StaticMutex<app::Laps>& lapsMutex,
+                             StaticMutex<delta::SessionTelemetry>& telemetryMutex)
 {
     _queues = &queues;
     _lapsMutex = &lapsMutex;
+    _telemetryMutex = &telemetryMutex;
 
     return _task.start(kName, kPriority, taskEntry, this);
 }
@@ -27,7 +30,9 @@ void TrackSessionTask::run()
     {
         if (_queues != nullptr && _queues->trackSesssionQueue.receive(msg, pdMS_TO_TICKS(50)))
         {
-            delta::SessionAction sessionAction;
+            delta::SessionAction sessionAction = delta::SessionAction::None;
+            delta::SessionTelemetry telemetrySnapshot{};
+            bool hasTelemetry = false;
 
             if (_lapsMutex != nullptr)
             {
@@ -42,6 +47,16 @@ void TrackSessionTask::run()
                             trackSession.start(laps.resource());
                             break;
                     }
+                    telemetrySnapshot = trackSession.telemetry();
+                    hasTelemetry = true;
+                }
+            }
+
+            if (hasTelemetry && _telemetryMutex != nullptr)
+            {
+                if (auto telemetry = _telemetryMutex->lock())
+                {
+                    telemetry.resource() = telemetrySnapshot;
                 }
             }
 

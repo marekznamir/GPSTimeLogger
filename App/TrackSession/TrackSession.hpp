@@ -24,6 +24,18 @@ enum class SessionAction {
     LearningFinished,
 };
 
+struct SessionTelemetry {
+    int32_t deltaMs{0};
+    uint32_t fastestLapMs{UINT32_MAX};
+    uint32_t currentLapTimeMs{0};
+    uint32_t velMmS{0};
+    uint16_t lapCount{0};
+    SessionState state{SessionState::FIRST_POS};
+    bool valid{false};
+};
+
+SessionTelemetry& telemetryStorage();
+
 class TrackSession {
 private:
     SessionState session_state{ SessionState::FIRST_POS };
@@ -42,8 +54,10 @@ private:
 
     uint32_t moving_samples_count{};
 
-    int32_t delta{};
+    int32_t _delta{};
     uint32_t fastest_lap = UINT32_MAX;
+    uint32_t _current_lap_time{0};
+    uint32_t _vel{0}; // [mm/s]
     
     uint16_t lap_count = 0;
 
@@ -72,6 +86,12 @@ public:
     void start(Laps& laps);
 
     SessionAction processData(const GpsEvent& gpsEvent, Laps& laps);
+
+    int32_t delta() const { return _delta; }
+    uint32_t fastestLap() const { return fastest_lap; }
+    uint32_t currentLapTime() const { return _current_lap_time; }
+    uint32_t vel() const { return _vel; }
+    SessionTelemetry telemetry() const;
 };
 
 }

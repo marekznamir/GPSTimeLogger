@@ -69,12 +69,14 @@ uint8_t computeBatteryLevel(const bq25892::DeviceState& state, uint8_t prevLevel
 bool MainTask::start(AppQueues& queues,
                      StaticMutex<app::Laps>& lapsMutex,
                      StaticMutex<bq25892::DeviceState>& bqStateMutex,
-                     StaticMutex<DateTime>& dateTimeMutex)
+                     StaticMutex<DateTime>& dateTimeMutex,
+                     StaticMutex<delta::SessionTelemetry>& telemetryMutex)
 {
     _queues = &queues;
     _lapsMutex = &lapsMutex;
     _bqStateMutex = &bqStateMutex;
     _dateTimeMutex = &dateTimeMutex;
+    _telemetryMutex = &telemetryMutex;
 
     return _task.start(kName, kPriority, taskEntry, this);
 }
