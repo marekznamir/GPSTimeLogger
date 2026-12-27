@@ -1,7 +1,9 @@
 #pragma once
 
 #include "AppQueues.hpp"
+#include "Common/DateTime.hpp"
 #include "Interface/GpsPort.hpp"
+#include "Rtos/StaticMutex.hpp"
 #include "Rtos/StaticTask.hpp"
 
 namespace app
@@ -15,13 +17,14 @@ private:
 
     StaticTask<kStackWords> _task{};
     AppQueues* _queues{nullptr};
+    StaticMutex<DateTime>* _dateTimeMutex{nullptr};
     StaticStreamBuffer<256, 1> _staticStreamBufferGps{};
 
     static void taskEntry(void* arg);
     void run();
 
 public:
-    bool start(AppQueues& queues);
+    bool start(AppQueues& queues, StaticMutex<DateTime>& dateTimeMutex);
 };
 
 } // namespace app

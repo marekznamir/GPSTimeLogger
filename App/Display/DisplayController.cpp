@@ -84,7 +84,7 @@ void DisplayController::draw(const app::Laps& laps)
     }, currentScreen);
 }
 
-void DisplayController::drawEssentials(const bool& isCharging, const uint8_t& batLevel, const )
+void DisplayController::drawEssentials(const bool& isCharging, const uint8_t& batLevel, const app::DateTime& dateTime)
 {
     static constexpr uint8_t image_Charging_lightning_bits[] = {0x80,0x00,0x40,0x00,0x20,0x00,0x10,0x00,0x78,0x00,0x3c,0x00,0x10,0x00,0x08,0x00,0x04,0x00,0x02,0x00};
 
@@ -111,6 +111,17 @@ void DisplayController::drawEssentials(const bool& isCharging, const uint8_t& ba
     {
         u8g2_DrawBox(&u8g2, 227, 146, 7, 8);
     }
+
+    char time[9];
+    char date[11];
+
+    dateTime.timeAsString(time);
+    dateTime.dateAsString(date);
+
+    u8g2_SetFont(&u8g2, u8g2_font_t0_16_tr);
+    u8g2_DrawStr(&u8g2, 2, 154, time);
+    u8g2_DrawStr(&u8g2, 90, 154, date);
+
 
     u8g2_SendBuffer(&u8g2);
 }

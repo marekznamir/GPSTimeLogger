@@ -66,11 +66,15 @@ uint8_t computeBatteryLevel(const bq25892::DeviceState& state, uint8_t prevLevel
 
 } // namespace
 
-bool MainTask::start(AppQueues& queues, StaticMutex<app::Laps>& lapsMutex, StaticMutex<bq25892::DeviceState>& bqStateMutex)
+bool MainTask::start(AppQueues& queues,
+                     StaticMutex<app::Laps>& lapsMutex,
+                     StaticMutex<bq25892::DeviceState>& bqStateMutex,
+                     StaticMutex<DateTime>& dateTimeMutex)
 {
     _queues = &queues;
     _lapsMutex = &lapsMutex;
     _bqStateMutex = &bqStateMutex;
+    _dateTimeMutex = &dateTimeMutex;
 
     return _task.start(kName, kPriority, taskEntry, this);
 }
@@ -116,7 +120,14 @@ void MainTask::run()
             _displayController.draw();
         }
 
-        _displayController.drawEssentials(isCharging, vbatLevel);
+        if (_dateTimeMutex != nullptr)
+        {
+            if (auto dateTime = _dateTimeMutex->lock())
+            {
+                _displayController.drawEssentials(isCharging, vbatLevel, dateTime.resource());
+            }
+        }
+
         _displayController.render();
     };
 

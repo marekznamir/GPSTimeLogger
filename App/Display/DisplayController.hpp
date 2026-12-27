@@ -4,6 +4,7 @@
 #include "Display/Screens/MainScreen.hpp"
 #include "Interface/InputPort.hpp"
 #include "Screens/IScreen.hpp"
+#include "Common/DateTime.hpp"
 #include "Screens/LearningScreen.hpp"
 
 #include <cstdint>
@@ -32,7 +33,7 @@ public:
     bool needsLapsData() const;
     void draw();
     void draw(const app::Laps& laps);
-    void drawEssentials(const bool& isCharging, const uint8_t& batLevel);
+    void drawEssentials(const bool& isCharging, const uint8_t& batLevel, const app::DateTime& dateTime);
     void render();
     UiAction handleButton(app::port::input::Button button);
     void switchScreen(ScreenId screen);
