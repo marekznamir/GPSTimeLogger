@@ -1,3 +1,5 @@
+#pragma once
+
 #include "AppQueues.hpp"
 #include "Rtos/StaticTask.hpp"
 

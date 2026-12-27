@@ -9,6 +9,7 @@
 #include "App.hpp"
 #include "FreeRTOS.h"
 #include "Port/Win32Display.hpp"
+#include "Port/Win32PowerSupply.hpp"
 #include "task.h"
 
 static DWORD WINAPI rtosSchedulerThread(LPVOID)
@@ -26,6 +27,15 @@ int main()
     }
 
     app_init();
+
+    auto& powerSupply = platform::win32::Win32PowerSupply::instance();
+    powerSupply.setInterruptCallback([]() {
+        platform::win32::Win32PowerSupply::notifyPowerSupplyTask();
+    });
+    if (!powerSupply.start(true))
+    {
+        return 1;
+    }
 
     const HANDLE rtosThread = CreateThread(
         nullptr,

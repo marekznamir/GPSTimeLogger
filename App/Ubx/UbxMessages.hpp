@@ -3,6 +3,9 @@
 #include <cstddef>
 #include <cstdint>
 
+namespace app::ubx
+{
+
 constexpr std::size_t NAV_PVT_PAYLOAD_LEN = 92;
 
 union UBX_NAV_PVT {
@@ -60,3 +63,5 @@ union UBX_NAV_PVT {
 
     uint8_t data[NAV_PVT_PAYLOAD_LEN];
 };
+
+}

@@ -43,7 +43,7 @@ constexpr Display::ScreenId getScreenFromEvent(QueueItem64 item)
     return static_cast<Display::ScreenId>(item & 0xFFU);
 }
 
-inline TrackSessionEvent makeTrackSessionGpsEvent(const UBX_NAV_PVT* payload)
+inline TrackSessionEvent makeTrackSessionGpsEvent(const ubx::UBX_NAV_PVT* payload)
 {
     if (payload == nullptr)
     {

@@ -1,9 +1,14 @@
+#include <cstddef>
+#include <cstdint>
+
 #include "Interface/DisplayPort.hpp"
 #include "Interface/InputPort.hpp"
 #include "Interface/GpsPort.hpp"
+#include "Interface/PowerSupplyPort.hpp"
 
 #include "Port/Win32Display.hpp"
 #include "Port/Win32Gps.hpp"
+#include "Port/Win32PowerSupply.hpp"
 
 namespace app::port::display
 {
@@ -58,3 +63,18 @@ bool init(StaticStreamBuffer<256, 1>& streamBuffer)
 }
 
 } // namespace app::port::gps
+
+namespace app::port::powersupply
+{
+
+bool readRegisters(uint8_t devAddr7, uint8_t regAddr, uint8_t* data, std::size_t len)
+{
+    return platform::win32::Win32PowerSupply::instance().readRegisters(devAddr7, regAddr, data, len);
+}
+
+bool writeRegister(uint8_t devAddr7, uint8_t regAddr, uint8_t value)
+{
+    return platform::win32::Win32PowerSupply::instance().writeRegister(devAddr7, regAddr, value);
+}
+
+} // namespace app::port::powersupply

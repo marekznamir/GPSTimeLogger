@@ -35,9 +35,9 @@ void GpsTask::run()
     {
         uint8_t payloadBuf[256];
         auto messageSize = _staticStreamBufferGps.receive(gpsData, sizeof(gpsData), pdMS_TO_TICKS(100));
-        if (messageSize > 0 && recieveUbxNavPvt(gpsData, payloadBuf) == 0)
+        if (messageSize > 0 && ubx::recieveUbxNavPvt(gpsData, payloadBuf) == 0)
         {
-            const auto* payload = reinterpret_cast<UBX_NAV_PVT*>(payloadBuf);
+            const auto* payload = reinterpret_cast<ubx::UBX_NAV_PVT*>(payloadBuf);
             _queues->trackSesssionQueue.send(makeTrackSessionGpsEvent(payload), 0);
         }
     }

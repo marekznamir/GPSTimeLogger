@@ -7,6 +7,7 @@
 namespace app
 {
 
+constexpr uint8_t UX_INDEX_TO_WAIT_ON__PS_TASK = 0;
 template <std::size_t StackWords>
 class StaticTask {
 private:
