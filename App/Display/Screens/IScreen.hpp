@@ -7,11 +7,12 @@
 namespace Display
 {
 
-enum class ScreenId : uint8_t
+enum class ScreenId
 {
     MainScreen,
     LearningScreen,
     ChooseTrackScreen,
+    DeltaScreen
 };
 
 template <typename T>

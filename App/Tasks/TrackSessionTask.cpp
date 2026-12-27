@@ -65,7 +65,7 @@ void TrackSessionTask::run()
                 case delta::SessionAction::None:
                     break;
                 case delta::SessionAction::LearningFinished:
-                    _queues->appQueue.send(makeChangeScreenEvent(Display::ScreenId::MainScreen));
+                    _queues->appQueue.send(makeChangeScreenEvent(Display::ScreenId::DeltaScreen));
                     break;
             }
         }
