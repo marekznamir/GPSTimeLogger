@@ -3,7 +3,8 @@
 #include "Common/Cords.hpp"
 #include "Display/Screens/IScreen.hpp"
 
-namespace Display {
+namespace Display 
+{
 
 class LearningScreen : public IScreen<LearningScreen> {
 private:

@@ -60,10 +60,18 @@ bool DisplayController::needsLapsData() const
     }, currentScreen);
 }
 
+bool DisplayController::needsSessionTelemetry() const
+{
+    return std::visit([](const auto& screen) {
+        return std::remove_reference_t<decltype(screen)>::NEEDS_SESSION_TELEMETRY;
+    }, currentScreen);
+}
+
 void DisplayController::draw()
 {
     std::visit([](auto&& screen) {
-        if constexpr (!std::remove_reference_t<decltype(screen)>::NEEDS_LAPS_DATA)
+        using ScreenT = std::remove_reference_t<decltype(screen)>;
+        if constexpr (!ScreenT::NEEDS_LAPS_DATA && !ScreenT::NEEDS_SESSION_TELEMETRY)
         {
             screen.draw();
         }
@@ -73,11 +81,32 @@ void DisplayController::draw()
 void DisplayController::draw(const app::Laps& laps)
 {
     std::visit([&laps](auto&& screen) {
-        if constexpr (std::remove_reference_t<decltype(screen)>::NEEDS_LAPS_DATA)
+        using ScreenT = std::remove_reference_t<decltype(screen)>;
+        if constexpr (ScreenT::NEEDS_LAPS_DATA && !ScreenT::NEEDS_SESSION_TELEMETRY)
         {
             screen.draw(laps);
         }
-        else
+        else if constexpr (!ScreenT::NEEDS_LAPS_DATA && !ScreenT::NEEDS_SESSION_TELEMETRY)
+        {
+            screen.draw();
+        }
+    }, currentScreen);
+}
+
+void DisplayController::draw(const app::delta::SessionTelemetry& telemetry)
+{
+    std::visit([&telemetry](auto&& screen) {
+        using ScreenT = std::remove_reference_t<decltype(screen)>;
+        if constexpr (!ScreenT::NEEDS_LAPS_DATA && ScreenT::NEEDS_SESSION_TELEMETRY)
+        {
+            screen.draw(
+                telemetry.deltaMs,
+                telemetry.currentLapTimeMs,
+                telemetry.velMmS,
+                telemetry.lapCount
+            );
+        }
+        else if constexpr (!ScreenT::NEEDS_LAPS_DATA && !ScreenT::NEEDS_SESSION_TELEMETRY)
         {
             screen.draw();
         }

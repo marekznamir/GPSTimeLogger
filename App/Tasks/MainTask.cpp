@@ -117,6 +117,16 @@ void MainTask::run()
                 }
             }
         }
+        else if (_displayController.needsSessionTelemetry())
+        {
+            if (_telemetryMutex != nullptr)
+            {
+                if (auto telemetry = _telemetryMutex->lock())
+                {
+                    _displayController.draw(telemetry.resource());
+                }
+            }
+        }
         else
         {
             _displayController.draw();
