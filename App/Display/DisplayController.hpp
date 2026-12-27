@@ -6,6 +6,7 @@
 #include "Screens/IScreen.hpp"
 #include "Screens/LearningScreen.hpp"
 
+#include <cstdint>
 #include <variant>
 #include <optional>
 
@@ -31,6 +32,7 @@ public:
     bool needsLapsData() const;
     void draw();
     void draw(const app::Laps& laps);
+    void drawEssentials(const bool& isCharging, const uint8_t& batLevel);
     void render();
     UiAction handleButton(app::port::input::Button button);
     void switchScreen(ScreenId screen);

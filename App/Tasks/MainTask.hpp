@@ -4,6 +4,7 @@
 #include "Display/DisplayController.hpp"
 #include "Rtos/StaticTask.hpp"
 #include "Common/Cords.hpp"
+#include "PowerSupply/bq25892.hpp"
 #include "Rtos/StaticMutex.hpp"
 
 namespace app
@@ -19,12 +20,13 @@ private:
     AppQueues* _queues{ nullptr };
     Display::DisplayController _displayController;
     StaticMutex<app::Laps>* _lapsMutex{ nullptr };
+    StaticMutex<bq25892::DeviceState>* _bqStateMutex{ nullptr };
 
     static void taskEntry(void* arg);
     [[noreturn]] void run();
 
 public:
-    bool start(AppQueues& queues, StaticMutex<app::Laps>& lapsMutex);
+    bool start(AppQueues& queues, StaticMutex<app::Laps>& lapsMutex, StaticMutex<bq25892::DeviceState>& bqStateMutex);
 
     
 };

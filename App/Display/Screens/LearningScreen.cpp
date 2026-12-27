@@ -41,11 +41,11 @@ void LearningScreen::draw(const app::Laps& laps)
     {
         if(cordsVec.size() < 2) { return; }
 
-        int32_t x1 = ((cordsVec[i]._x - xMin) * static_cast<int32_t>(u8g2_GetDisplayWidth(&u8g2) - 20 - 1)) / (xMax - xMin);
-        int32_t y1 = ((cordsVec[i]._y - yMin) * static_cast<int32_t>(u8g2_GetDisplayHeight(&u8g2) - 20 - 1)) / (yMax - yMin);
+        int32_t x1 = ((cordsVec[i]._x - xMin) * static_cast<int32_t>(u8g2_GetDisplayWidth(&u8g2) - 40 - 1)) / (xMax - xMin);
+        int32_t y1 = ((cordsVec[i]._y - yMin) * static_cast<int32_t>(u8g2_GetDisplayHeight(&u8g2) - 40 - 1)) / (yMax - yMin);
 
-        int32_t x2 = ((cordsVec[i + 1]._x - xMin) * static_cast<int32_t>(u8g2_GetDisplayWidth(&u8g2) - 20 - 1)) / (xMax - xMin);
-        int32_t y2 = ((cordsVec[i + 1]._y - yMin) * static_cast<int32_t>(u8g2_GetDisplayHeight(&u8g2) - 20 - 1)) / (yMax - yMin);
+        int32_t x2 = ((cordsVec[i + 1]._x - xMin) * static_cast<int32_t>(u8g2_GetDisplayWidth(&u8g2) - 40 - 1)) / (xMax - xMin);
+        int32_t y2 = ((cordsVec[i + 1]._y - yMin) * static_cast<int32_t>(u8g2_GetDisplayHeight(&u8g2) - 40 - 1)) / (yMax - yMin);
     
 
         u8g2_DrawLine(&u8g2, x1 + 10, y1 + 10, x2 + 10, y2 + 10);

@@ -1,14 +1,23 @@
 #include "Tasks/PowerSupplyTask.hpp"
-#include "Rtos/StaticQueue.hpp"
 #include "PowerSupply/bq25892.hpp"
+
 #include <cstdint>
 
 namespace app
 {
 
-bool PowerSupplyTask::start(AppQueues& queues)
+namespace
+{
+
+constexpr uint32_t kChargerIntBit = 0x01U;
+constexpr TickType_t kPollPeriodTicks = pdMS_TO_TICKS(1000);
+
+} // namespace
+
+bool PowerSupplyTask::start(AppQueues& queues, StaticMutex<bq25892::DeviceState>& bqStateMutex)
 {
     _queues = &queues;
+    _bqStateMutex = &bqStateMutex;
 
     return _task.start(kName, kPriority, taskEntry, this);
 }
@@ -20,23 +29,31 @@ void PowerSupplyTask::taskEntry(void* arg)
 
 void PowerSupplyTask::run()
 {
-    uint32_t flag;
-
-    for(;;)
-    {
-        xTaskNotifyWaitIndexed(UX_INDEX_TO_WAIT_ON__PS_TASK, 0, UINT32_MAX, &flag, portMAX_DELAY);
-
-        switch(flag)
+    auto refreshBqState = [this]() {
+        if (_bqStateMutex == nullptr)
         {
-            case 0x00:
-                bq25892::handleInterrupt();
-                break;
-            case 0x01:
-                break;
+            return;
+        }
+        if (auto state = _bqStateMutex->lock())
+        {
+            bq25892::handleInterrupt(state.resource());
+        }
+    };
+
+    bq25892::init();
+    refreshBqState();
+
+    uint32_t flags = 0;
+    for (;;)
+    {
+        const BaseType_t notified =
+            xTaskNotifyWaitIndexed(UX_INDEX_TO_WAIT_ON__PS_TASK, 0, UINT32_MAX, &flags, kPollPeriodTicks);
+
+        if (notified == pdFALSE || (flags & kChargerIntBit) != 0U)
+        {
+            refreshBqState();
         }
     }
 }
 
-
-}
-
+} // namespace app

@@ -2,6 +2,8 @@
 #include "Interface/DisplayPort.hpp"
 #include "Interface/GpsPort.hpp"
 #include "Interface/InputPort.hpp"
+#include "Interface/PowerSupplyPort.hpp"
+#include "i2c.h"
 
 namespace app::port::display
 {
@@ -58,3 +60,46 @@ bool init(GpsStreamBuffer& streamBuffer)
 }
 
 } // namespace app::port::gps
+
+namespace app::port::powersupply
+{
+
+namespace
+{
+
+constexpr uint32_t kI2cTimeoutMs = 20;
+
+} // namespace
+
+bool readRegisters(uint8_t devAddr7, uint8_t regAddr, uint8_t* data, std::size_t len)
+{
+    if (data == nullptr || len == 0)
+    {
+        return false;
+    }
+
+    return HAL_I2C_Mem_Read(
+        &hi2c1,
+        static_cast<uint16_t>(devAddr7 << 1U),
+        regAddr,
+        I2C_MEMADD_SIZE_8BIT,
+        data,
+        static_cast<uint16_t>(len),
+        kI2cTimeoutMs
+    ) == HAL_OK;
+}
+
+bool writeRegister(uint8_t devAddr7, uint8_t regAddr, uint8_t value)
+{
+    return HAL_I2C_Mem_Write(
+        &hi2c1,
+        static_cast<uint16_t>(devAddr7 << 1U),
+        regAddr,
+        I2C_MEMADD_SIZE_8BIT,
+        &value,
+        1U,
+        kI2cTimeoutMs
+    ) == HAL_OK;
+}
+
+} // namespace app::port::powersupply

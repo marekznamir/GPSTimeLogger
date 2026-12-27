@@ -84,6 +84,37 @@ void DisplayController::draw(const app::Laps& laps)
     }, currentScreen);
 }
 
+void DisplayController::drawEssentials(const bool& isCharging, const uint8_t& batLevel, const )
+{
+    static constexpr uint8_t image_Charging_lightning_bits[] = {0x80,0x00,0x40,0x00,0x20,0x00,0x10,0x00,0x78,0x00,0x3c,0x00,0x10,0x00,0x08,0x00,0x04,0x00,0x02,0x00};
+
+    u8g2_DrawFrame(&u8g2, 0, 140, 240, 20);
+    u8g2_DrawFrame(&u8g2, 209, 144, 27, 12);
+    u8g2_DrawFrame(&u8g2, 207, 146, 3, 8);
+
+    if(isCharging)
+    {
+        u8g2_DrawXBM(&u8g2, 218, 145, 9, 10, image_Charging_lightning_bits);
+    }
+    else if(batLevel == 3)
+    {
+        u8g2_DrawBox(&u8g2, 211, 146, 7, 8);
+        u8g2_DrawBox(&u8g2, 219, 146, 7, 8);
+        u8g2_DrawBox(&u8g2, 227, 146, 7, 8);
+    }
+    else if(batLevel == 2)
+    {
+        u8g2_DrawBox(&u8g2, 211, 146, 7, 8);
+        u8g2_DrawBox(&u8g2, 219, 146, 7, 8);
+    }
+    else if(batLevel == 1)
+    {
+        u8g2_DrawBox(&u8g2, 227, 146, 7, 8);
+    }
+
+    u8g2_SendBuffer(&u8g2);
+}
+
 void DisplayController::render()
 {
     u8g2_SendBuffer(&u8g2);
