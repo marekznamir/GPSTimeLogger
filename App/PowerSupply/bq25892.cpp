@@ -2,6 +2,9 @@
 #include "Interface/PowerSupplyPort.hpp"
 #include "PowerSupply/bq25892Utility.hpp"
 
+#include <algorithm>
+#include <iterator>
+
 namespace app::bq25892
 {
 
@@ -15,6 +18,19 @@ constexpr uint8_t kReg07Addr = 0x07;
 constexpr uint8_t kReg02ConvRateMask = 0x40U;
 constexpr uint8_t kReg07WatchdogMask = 0x30U;
 constexpr uint8_t kPartNumberBq25892 = 0b000;
+
+struct BatteryThreshold {
+    uint16_t riseMv;
+    uint16_t fallMv;
+};
+
+constexpr BatteryThreshold kBatteryThresholds[] = {
+    { 3700U, 3640U }, // 0 <-> 1
+    { 3880U, 3820U }, // 1 <-> 2
+    { 4060U, 4000U }, // 2 <-> 3
+};
+
+constexpr uint8_t kMaxBatteryLevel = static_cast<uint8_t>(std::size(kBatteryThresholds));
 
 bool configureCharger()
 {
@@ -117,6 +133,44 @@ bool handleInterrupt(DeviceState& state)
     state.valid = true;
 
     return true;
+}
+
+bool isBatteryCharging(const DeviceState& state)
+{
+    return state.valid &&
+           (state.chrgStat == ChrgStat::PreCharge ||
+            state.chrgStat == ChrgStat::FastCharging);
+}
+
+uint8_t computeBatteryLevel(const DeviceState& state, uint8_t prevLevel, bool hasPrevLevel)
+{
+    if (!state.valid || state.lowBattery)
+    {
+        return 0U;
+    }
+
+    if (state.chrgStat == ChrgStat::ChargeTerminationDone)
+    {
+        return kMaxBatteryLevel;
+    }
+
+    uint8_t level = hasPrevLevel ? std::min(prevLevel, kMaxBatteryLevel) : 0U;
+
+    while (level < kMaxBatteryLevel && state.vbatMv >= kBatteryThresholds[level].riseMv)
+    {
+        ++level;
+    }
+    while (level > 0U && state.vbatMv < kBatteryThresholds[level - 1U].fallMv)
+    {
+        --level;
+    }
+
+    if (isBatteryCharging(state) && level == kMaxBatteryLevel)
+    {
+        return kMaxBatteryLevel - 1U;
+    }
+
+    return level;
 }
 
 } // namespace app::bq25892

@@ -2,69 +2,12 @@
 #include "AppEvents.hpp"
 #include "Common/EventStructures.hpp"
 #include "Display/DisplayController.hpp"
-#include "PowerSupply/bq25892Utility.hpp"
+#include "PowerSupply/bq25892.hpp"
 
-#include <array>
 #include <cstdint>
 
 namespace app
 {
-
-namespace
-{
-
-struct BatteryThreshold {
-    uint16_t riseMv;
-    uint16_t fallMv;
-};
-
-constexpr std::array<BatteryThreshold, 3> kBatteryThresholds{{
-    { 3700U, 3640U }, // 0 <-> 1
-    { 3880U, 3820U }, // 1 <-> 2
-    { 4060U, 4000U }, // 2 <-> 3
-}};
-
-constexpr uint8_t kMaxBatteryLevel = static_cast<uint8_t>(kBatteryThresholds.size());
-
-bool isBatteryCharging(const bq25892::DeviceState& state)
-{
-    return state.valid &&
-           (state.chrgStat == bq25892::ChrgStat::PreCharge ||
-            state.chrgStat == bq25892::ChrgStat::FastCharging);
-}
-
-uint8_t computeBatteryLevel(const bq25892::DeviceState& state, uint8_t prevLevel, bool hasPrevLevel)
-{
-    if (!state.valid || state.lowBattery)
-    {
-        return 0U;
-    }
-
-    if (state.chrgStat == bq25892::ChrgStat::ChargeTerminationDone)
-    {
-        return kMaxBatteryLevel;
-    }
-
-    uint8_t level = hasPrevLevel ? prevLevel : 0U;
-
-    while (level < kMaxBatteryLevel && state.vbatMv >= kBatteryThresholds[level].riseMv)
-    {
-        ++level;
-    }
-    while (level > 0U && state.vbatMv < kBatteryThresholds[level - 1U].fallMv)
-    {
-        --level;
-    }
-
-    if (isBatteryCharging(state) && level == kMaxBatteryLevel)
-    {
-        return kMaxBatteryLevel - 1U;
-    }
-
-    return level;
-}
-
-} // namespace
 
 bool MainTask::start(AppQueues& queues,
                      StaticMutex<app::Laps>& lapsMutex,
@@ -98,10 +41,10 @@ void MainTask::run()
             if (auto bqState = _bqStateMutex->lock())
             {
                 const bq25892::DeviceState state = bqState.resource();
-                isCharging = isBatteryCharging(state);
+                isCharging = bq25892::isBatteryCharging(state);
                 if (state.valid)
                 {
-                    vbatLevel = computeBatteryLevel(state, vbatLevel, hasBatteryLevel);
+                    vbatLevel = bq25892::computeBatteryLevel(state, vbatLevel, hasBatteryLevel);
                     hasBatteryLevel = true;
                 }
             }

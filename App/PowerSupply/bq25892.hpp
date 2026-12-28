@@ -27,10 +27,12 @@ struct DeviceState {
 
 DeviceState& stateStorage();
 
-/// Verifies device ID and configures continuous 1 s ADC with I2C watchdog disabled.
 bool init();
 
-/// Reads bq25892 status, faults (2x REG0C), and ADC registers to update state.
 bool handleInterrupt(DeviceState& state);
+
+bool isBatteryCharging(const DeviceState& state);
+
+uint8_t computeBatteryLevel(const DeviceState& state, uint8_t prevLevel, bool hasPrevLevel);
 
 } // namespace app::bq25892
